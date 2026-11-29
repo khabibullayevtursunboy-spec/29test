@@ -10,6 +10,8 @@ import {
   Edit3,
   FileSpreadsheet,
   FileText,
+  FileUp,
+  Sparkles,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -17,7 +19,6 @@ import {
   PlusCircle,
   Save,
   ShieldAlert,
-  Upload,
   Trash2,
   User,
   X,
@@ -105,9 +106,12 @@ export function TeacherPanel({
   const [testStatus, setTestStatus] = useState<'draft' | 'scheduled' | 'active'>('draft');
   const [questions, setQuestions] = useState<TeacherQuestionDraft[]>([emptyQuestion()]);
   const [saveLoading, setSaveLoading] = useState(false);
-  const [wordUploading, setWordUploading] = useState(false);
-  const wordFileInputRef = useRef<HTMLInputElement | null>(null);
   const [saveMessage, setSaveMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [wordFile, setWordFile] = useState<File | null>(null);
+  const [wordImportLoading, setWordImportLoading] = useState(false);
+  const [wordImportError, setWordImportError] = useState<string | null>(null);
+  const [wordImportWarnings, setWordImportWarnings] = useState<string[]>([]);
+  const wordInputRef = useRef<HTMLInputElement | null>(null);
 
   // Results
   const [results, setResults] = useState<TestResultRow[]>([]);
@@ -440,6 +444,35 @@ export function TeacherPanel({
     }
   };
 
+
+  const handleWordImport = async () => {
+    if (!wordFile || wordImportLoading) return;
+    setWordImportLoading(true);
+    setWordImportError(null);
+    setWordImportWarnings([]);
+    try {
+      const formData = new FormData();
+      formData.append('file', wordFile);
+      const result = await apiRequest<{
+        title: string;
+        questions: TeacherQuestionDraft[];
+        warnings: string[];
+        count: number;
+      }>('/api/teacher/import-word', { method: 'POST', body: formData });
+      setQuestions(result.questions);
+      if (!testTitle.trim() && result.title) setTestTitle(result.title);
+      setWordImportWarnings(result.warnings || []);
+      setSaveMessage({
+        type: 'ok',
+        text: `${result.count} ta savol ajratildi. Endi savollarni tekshirib, kerak bo‘lsa tahrirlang.`,
+      });
+    } catch (error: unknown) {
+      setWordImportError(error instanceof Error ? error.message : 'Word faylni tahlil qilishda xatolik yuz berdi.');
+    } finally {
+      setWordImportLoading(false);
+    }
+  };
+
   const handleSaveTest = async (targetStatus: 'draft' | 'scheduled' | 'active') => {
     setSaveMessage(null);
     setSaveLoading(true);
@@ -483,33 +516,6 @@ export function TeacherPanel({
       setSaveMessage({ type: 'err', text: err?.message || 'Saqlashda xatolik yuz berdi.' });
     } finally {
       setSaveLoading(false);
-    }
-  };
-
-  const handleWordFileUpload = async (file: File) => {
-    const lowerName = file.name.toLowerCase();
-    const isWordFile = lowerName.endsWith('.docx');
-    if (!isWordFile) {
-      setSaveMessage({ type: 'err', text: 'Faqat Word (.docx) fayl yuklash mumkin.' });
-      return;
-    }
-
-    setWordUploading(true);
-    try {
-      const formData = new FormData();
-      formData.append('file', file, file.name);
-      formData.append('title', testTitle.trim());
-      formData.append('subjectId', testSubjectId);
-      formData.append('classId', testClassId);
-
-      await apiRequest('/api/teacher/tests/from-word', { method: 'POST', body: formData });
-      setSaveMessage({ type: 'ok', text: `Word fayldan test yaratildi: ${file.name}` });
-      loadTests();
-      loadDashboard();
-    } catch (err: any) {
-      setSaveMessage({ type: 'err', text: err?.message || 'Word faylni yuklashda xatolik yuz berdi.' });
-    } finally {
-      setWordUploading(false);
     }
   };
 
@@ -624,7 +630,7 @@ export function TeacherPanel({
   return (
     <div className="min-h-[calc(100vh-65px)] flex flex-col lg:flex-row">
       {/* Desktop Frosted Glass Sidebar */}
-      <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-white/60 backdrop-blur-2xl border-r border-white/80 p-4 justify-between">
+      <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-white/72 backdrop-blur-2xl border-r border-white/90 p-4 justify-between shadow-[12px_0_45px_-35px_rgba(24,45,100,.35)]">
         <div className="space-y-6">
           <div className="px-3 py-2.5 border-b border-slate-200/60">
             <p className="text-sm font-bold text-slate-900 truncate">{teacherProfile.fullName}</p>
@@ -685,7 +691,7 @@ export function TeacherPanel({
       </aside>
 
       {/* Mobile Top Nav Bar */}
-      <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+      <div className="lg:hidden bg-white/85 backdrop-blur-xl border-b border-white/90 px-4 py-3 flex items-center justify-between shadow-sm">
         <button
           type="button"
           onClick={() => setMobileMenuOpen((v) => !v)}
@@ -705,7 +711,7 @@ export function TeacherPanel({
       </div>
 
       {mobileMenuOpen && (
-        <div className="lg:hidden bg-white border-b border-slate-200 px-4 py-3 grid grid-cols-2 gap-2">
+        <div className="lg:hidden bg-white/85 backdrop-blur-xl border-b border-white/90 px-4 py-3 grid grid-cols-2 gap-2 shadow-sm">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -756,7 +762,7 @@ export function TeacherPanel({
                     resetBuilder();
                     setActiveTab('create');
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold flex items-center gap-2 transition-colors whitespace-nowrap"
+                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#172d67] via-[#254cae] to-[#3976e8] hover:brightness-110 text-white text-sm font-bold flex items-center gap-2 shadow-[0_10px_22px_-12px_rgba(39,80,180,.6)] transition-all whitespace-nowrap"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Yangi test yaratish</span>
@@ -804,7 +810,7 @@ export function TeacherPanel({
                   </div>
 
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <div className="glass-surface-strong rounded-3xl p-6">
+                    <div className="glass-surface-strong rounded-[1.65rem] p-6 border border-white/90 shadow-[0_22px_55px_-35px_rgba(25,45,100,.3)]">
                       <h3 className="text-base font-semibold text-slate-900 mb-1">
                         Sinflar bo‘yicha o‘rtacha ko‘rsatkich
                       </h3>
@@ -818,7 +824,7 @@ export function TeacherPanel({
                       />
                     </div>
 
-                    <div className="glass-surface-strong rounded-3xl p-6">
+                    <div className="glass-surface-strong rounded-[1.65rem] p-6 border border-white/90 shadow-[0_22px_55px_-35px_rgba(25,45,100,.3)]">
                       <h3 className="text-base font-semibold text-slate-900 mb-1">Baholar taqsimoti</h3>
                       <p className="text-xs text-slate-500 mb-4">Topshirilgan testlar bo‘yicha baholar</p>
                       <GradeDistributionChart grades={gradeCounts} />
@@ -878,8 +884,74 @@ export function TeacherPanel({
                 </div>
               )}
 
+
+              {/* AI Word import */}
+              {!editingTestId && (
+                <section className="relative overflow-hidden rounded-[1.65rem] border border-indigo-200/70 bg-gradient-to-br from-[#101d43] via-[#1c3472] to-[#315fc0] p-5 sm:p-6 text-white shadow-[0_24px_60px_-32px_rgba(30,64,175,.65)]">
+                  <div className="pointer-events-none absolute -right-12 -top-16 h-48 w-48 rounded-full border border-white/10" />
+                  <div className="pointer-events-none absolute -right-5 -top-8 h-32 w-32 rounded-full border border-white/10" />
+                  <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                    <div className="max-w-xl">
+                      <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[.16em] text-blue-100">
+                        <Sparkles className="h-3.5 w-3.5" /> AI yordamida
+                      </div>
+                      <h2 className="text-xl font-bold sm:text-2xl">Word fayldan test yaratish</h2>
+                      <p className="mt-1.5 text-sm leading-6 text-blue-100/85">
+                        Tayyor .docx hujjatingizni yuklang. AI savollar va variantlarni ajratadi, siz esa ularni tekshirib tasdiqlaysiz.
+                      </p>
+                    </div>
+                    <div className="flex w-full flex-col gap-2 lg:max-w-sm">
+                      <input
+                        ref={wordInputRef}
+                        type="file"
+                        accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                        className="hidden"
+                        onChange={(event) => {
+                          const file = event.target.files?.[0] || null;
+                          setWordFile(file);
+                          setWordImportError(null);
+                          setWordImportWarnings([]);
+                        }}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => wordInputRef.current?.click()}
+                        className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
+                      >
+                        <FileUp className="h-4 w-4" />
+                        {wordFile ? wordFile.name : 'Word faylni tanlash'}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={!wordFile || wordImportLoading}
+                        onClick={handleWordImport}
+                        className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-[#18336f] shadow-lg transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {wordImportLoading ? (
+                          <><span className="h-4 w-4 animate-spin rounded-full border-2 border-blue-900/25 border-t-blue-900" /> Hujjat tahlil qilinmoqda...</>
+                        ) : (
+                          <><Sparkles className="h-4 w-4" /> AI bilan testlarni ajratish</>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="relative mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-blue-100/75">
+                    <span>DOCX format</span><span>•</span><span>15 MB gacha</span><span>•</span><span>80 tagacha savol</span><span>•</span><span>Avval ko‘rib chiqish, keyin saqlash</span>
+                  </div>
+                  {wordImportError && (
+                    <p className="relative mt-3 rounded-xl border border-rose-300/30 bg-rose-400/15 px-3 py-2 text-xs text-rose-100">{wordImportError}</p>
+                  )}
+                  {wordImportWarnings.length > 0 && (
+                    <div className="relative mt-3 rounded-xl border border-amber-200/25 bg-amber-300/10 p-3 text-xs text-amber-100">
+                      <p className="mb-1 font-bold">Tekshirish kerak:</p>
+                      <ul className="list-disc space-y-1 pl-4">{wordImportWarnings.map((warning, index) => <li key={index}>{warning}</li>)}</ul>
+                    </div>
+                  )}
+                </section>
+              )}
+
               {/* Test Metadata Card */}
-              <div className="glass-surface-strong rounded-3xl p-6 space-y-5">
+              <div className="glass-surface-strong rounded-[1.65rem] p-6 space-y-5 border border-white/90 shadow-[0_22px_55px_-35px_rgba(25,45,100,.3)]">
                 <h3 className="text-base font-semibold text-slate-900">Asosiy ma’lumotlar</h3>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1012,36 +1084,14 @@ export function TeacherPanel({
                   <h3 className="text-base font-semibold text-slate-900">
                     Savollar ({questions.length} ta)
                   </h3>
-                  <div className="flex items-center gap-2">
-                    <input
-                      ref={wordFileInputRef}
-                      type="file"
-                      accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                      className="hidden"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) void handleWordFileUpload(file);
-                        e.target.value = '';
-                      }}
-                    />
-                    <button
-                      type="button"
-                      disabled={wordUploading}
-                      onClick={() => wordFileInputRef.current?.click()}
-                      className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-60"
-                    >
-                      <Upload className="w-4 h-4" />
-                      <span>{wordUploading ? 'Yuklanmoqda...' : 'Word fayl'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setQuestions((prev) => [...prev, emptyQuestion()])}
-                      className="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                    >
-                      <Plus className="w-4 h-4" />
-                      <span>Savol qo‘shish</span>
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setQuestions((prev) => [...prev, emptyQuestion()])}
+                    className="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Savol qo‘shish</span>
+                  </button>
                 </div>
 
                 {questions.map((q, qIdx) => (
@@ -1280,7 +1330,7 @@ export function TeacherPanel({
                     type="button"
                     disabled={saveLoading}
                     onClick={() => handleSaveTest('active')}
-                    className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition-colors disabled:opacity-60"
+                    className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#172d67] via-[#254cae] to-[#3976e8] hover:brightness-110 text-white text-sm font-bold shadow-[0_10px_22px_-12px_rgba(39,80,180,.6)] transition-all disabled:opacity-60"
                   >
                     {saveLoading ? 'Saqlanmoqda...' : 'Saqlash va faollashtirish'}
                   </button>
@@ -1312,7 +1362,7 @@ export function TeacherPanel({
                     resetBuilder();
                     setActiveTab('create');
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold flex items-center gap-2"
+                  className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#172d67] via-[#254cae] to-[#3976e8] hover:brightness-110 text-white text-sm font-bold flex items-center gap-2 shadow-[0_10px_22px_-12px_rgba(39,80,180,.6)]"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Test yaratish</span>
@@ -1337,7 +1387,7 @@ export function TeacherPanel({
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: idx * 0.04 }}
                       whileHover={{ y: -3 }}
-                      className="glass-surface-strong rounded-3xl p-6 space-y-4 transition-shadow hover:shadow-xl"
+                      className="glass-surface-strong rounded-[1.65rem] p-6 space-y-4 border border-white/90 shadow-[0_22px_55px_-35px_rgba(25,45,100,.3)] transition-all hover:-translate-y-0.5 hover:shadow-[0_28px_60px_-32px_rgba(25,45,100,.4)]"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
@@ -1447,7 +1497,7 @@ export function TeacherPanel({
                     type="button"
                     disabled={results.length === 0}
                     onClick={() => exportResultsToWord(results, wordExportMeta)}
-                    className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-2 disabled:opacity-50"
+                    className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#172d67] via-[#254cae] to-[#3976e8] hover:brightness-110 text-white text-xs font-bold flex items-center gap-2 shadow-sm disabled:opacity-50"
                   >
                     <FileText className="w-4 h-4 text-sky-300" />
                     <span>Word (.docx)</span>
@@ -1504,7 +1554,7 @@ export function TeacherPanel({
               </div>
 
               {/* Results Table */}
-              <div className="glass-surface-strong rounded-3xl overflow-hidden">
+              <div className="glass-surface-strong rounded-[1.65rem] overflow-hidden border border-white/90 shadow-[0_22px_55px_-35px_rgba(25,45,100,.3)]">
                 {resultsLoading ? (
                   <div className="p-8 text-center text-sm text-slate-500">Natijalar yuklanmoqda...</div>
                 ) : results.length === 0 ? (
@@ -1638,7 +1688,7 @@ export function TeacherPanel({
                 </div>
               ) : (
                 <>
-                  <div className="glass-surface-strong rounded-3xl overflow-hidden">
+                  <div className="glass-surface-strong rounded-[1.65rem] overflow-hidden border border-white/90 shadow-[0_22px_55px_-35px_rgba(25,45,100,.3)]">
                     <div className="px-6 py-4 border-b border-slate-100">
                       <h3 className="text-base font-semibold text-slate-900">Testlar bo‘yicha natijalar</h3>
                     </div>
@@ -1737,7 +1787,7 @@ export function TeacherPanel({
                 </p>
               </div>
 
-              <div className="glass-surface-strong rounded-3xl overflow-hidden">
+              <div className="glass-surface-strong rounded-[1.65rem] overflow-hidden border border-white/90 shadow-[0_22px_55px_-35px_rgba(25,45,100,.3)]">
                 {violationsLoading ? (
                   <div className="p-8 text-center text-sm text-slate-500">Yuklanmoqda...</div>
                 ) : violations.length === 0 ? (

@@ -36,8 +36,7 @@ export class ApiError extends Error {
 
 export async function apiRequest<T>(url: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers || {});
-  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
-  if (!headers.has('Content-Type') && options.body && !isFormData) {
+  if (!headers.has('Content-Type') && options.body && !(options.body instanceof FormData)) {
     headers.set('Content-Type', 'application/json');
   }
   if (memoryToken) {
