@@ -17,6 +17,7 @@ import {
   PlusCircle,
   Save,
   ShieldAlert,
+  Upload,
   Trash2,
   User,
   X,
@@ -104,6 +105,8 @@ export function TeacherPanel({
   const [testStatus, setTestStatus] = useState<'draft' | 'scheduled' | 'active'>('draft');
   const [questions, setQuestions] = useState<TeacherQuestionDraft[]>([emptyQuestion()]);
   const [saveLoading, setSaveLoading] = useState(false);
+  const [wordUploading, setWordUploading] = useState(false);
+  const wordFileInputRef = useRef<HTMLInputElement | null>(null);
   const [saveMessage, setSaveMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   // Results
@@ -480,6 +483,33 @@ export function TeacherPanel({
       setSaveMessage({ type: 'err', text: err?.message || 'Saqlashda xatolik yuz berdi.' });
     } finally {
       setSaveLoading(false);
+    }
+  };
+
+  const handleWordFileUpload = async (file: File) => {
+    const lowerName = file.name.toLowerCase();
+    const isWordFile = lowerName.endsWith('.docx');
+    if (!isWordFile) {
+      setSaveMessage({ type: 'err', text: 'Faqat Word (.docx) fayl yuklash mumkin.' });
+      return;
+    }
+
+    setWordUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file, file.name);
+      formData.append('title', testTitle.trim());
+      formData.append('subjectId', testSubjectId);
+      formData.append('classId', testClassId);
+
+      await apiRequest('/api/teacher/tests/from-word', { method: 'POST', body: formData });
+      setSaveMessage({ type: 'ok', text: `Word fayldan test yaratildi: ${file.name}` });
+      loadTests();
+      loadDashboard();
+    } catch (err: any) {
+      setSaveMessage({ type: 'err', text: err?.message || 'Word faylni yuklashda xatolik yuz berdi.' });
+    } finally {
+      setWordUploading(false);
     }
   };
 
@@ -982,14 +1012,36 @@ export function TeacherPanel({
                   <h3 className="text-base font-semibold text-slate-900">
                     Savollar ({questions.length} ta)
                   </h3>
-                  <button
-                    type="button"
-                    onClick={() => setQuestions((prev) => [...prev, emptyQuestion()])}
-                    className="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                  >
-                    <Plus className="w-4 h-4" />
-                    <span>Savol qo‘shish</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <input
+                      ref={wordFileInputRef}
+                      type="file"
+                      accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) void handleWordFileUpload(file);
+                        e.target.value = '';
+                      }}
+                    />
+                    <button
+                      type="button"
+                      disabled={wordUploading}
+                      onClick={() => wordFileInputRef.current?.click()}
+                      className="px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors disabled:opacity-60"
+                    >
+                      <Upload className="w-4 h-4" />
+                      <span>{wordUploading ? 'Yuklanmoqda...' : 'Word fayl'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setQuestions((prev) => [...prev, emptyQuestion()])}
+                      className="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Savol qo‘shish</span>
+                    </button>
+                  </div>
                 </div>
 
                 {questions.map((q, qIdx) => (
