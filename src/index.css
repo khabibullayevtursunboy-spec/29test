@@ -115,6 +115,10 @@ tbody tr:hover { background-color: rgba(231, 239, 255, .48); }
 }
 .animate-float-slow { animation: floatSlow 14s ease-in-out infinite; }
 @keyframes spinSlow { to { transform: rotate(360deg); } }
+@keyframes buttonColorShift {
+  0%, 100% { filter: saturate(1.08) hue-rotate(0deg); }
+  50% { filter: saturate(1.18) hue-rotate(14deg); }
+}
 .animate-spin-slow { animation: spinSlow 18s linear infinite; }
 @keyframes softGlow {
   0%, 100% { box-shadow: 0 12px 35px -20px rgba(49, 89, 217, .22); }
@@ -123,7 +127,8 @@ tbody tr:hover { background-color: rgba(231, 239, 255, .48); }
 .soft-glow { animation: softGlow 4s ease-in-out infinite; }
 
 @media (hover: hover) and (pointer: fine) {
-  button:not(:disabled):hover { filter: saturate(1.08); }
+  button:not(:disabled) { animation: buttonColorShift 5.5s ease-in-out infinite; }
+  button:not(:disabled):hover { filter: saturate(1.16) hue-rotate(10deg); }
   button:not(:disabled):active { transform: translateY(1px) scale(.99); }
 }
 @media (max-width: 640px) {

@@ -27,6 +27,7 @@ import { exportResultsToExcel, exportResultsToWord, formatDateTimeUz, formatDura
 import type { SchoolClass, SubjectItem, TestRecord, TestResultRow, ViolationLogRow } from '../types';
 import { ClassBarChart } from './Charts';
 import { ConfirmModal } from './Modals';
+import { LoadingScreen } from './LoadingScreen';
 
 type AdminTab =
   | 'dashboard'
@@ -103,6 +104,7 @@ export function AdminPanel({
 
   // Data collections
   const [teachers, setTeachers] = useState<AdminTeacherRow[]>([]);
+  const [teachersLoading, setTeachersLoading] = useState(true);
   const [tests, setTests] = useState<TestRecord[]>([]);
   const [results, setResults] = useState<TestResultRow[]>([]);
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -158,20 +160,25 @@ export function AdminPanel({
   } | null>(null);
 
   const loadAllBase = useCallback(async () => {
-    const [d, tr, cl, sb, stg] = await Promise.all([
-      apiRequest<NonNullable<typeof dash>>('/api/admin/dashboard'),
-      apiRequest<{ teachers: AdminTeacherRow[] }>('/api/admin/teachers'),
-      apiRequest<{ classes: SchoolClass[] }>('/api/admin/classes'),
-      apiRequest<{ subjects: SubjectItem[] }>('/api/admin/subjects'),
-      apiRequest<{ schoolName: string; envManagedPassword: boolean }>('/api/admin/settings'),
-    ]);
-    setDash(d);
-    setTeachers(tr.teachers);
-    setClasses(cl.classes);
-    setSubjects(sb.subjects);
-    setSchoolName(stg.schoolName);
-    setSettingsSchoolName(stg.schoolName);
-    setEnvManagedPassword(stg.envManagedPassword);
+    setTeachersLoading(true);
+    try {
+      const [d, tr, cl, sb, stg] = await Promise.all([
+        apiRequest<NonNullable<typeof dash>>('/api/admin/dashboard'),
+        apiRequest<{ teachers: AdminTeacherRow[] }>('/api/admin/teachers'),
+        apiRequest<{ classes: SchoolClass[] }>('/api/admin/classes'),
+        apiRequest<{ subjects: SubjectItem[] }>('/api/admin/subjects'),
+        apiRequest<{ schoolName: string; envManagedPassword: boolean }>('/api/admin/settings'),
+      ]);
+      setDash(d);
+      setTeachers(tr.teachers);
+      setClasses(cl.classes);
+      setSubjects(sb.subjects);
+      setSchoolName(stg.schoolName);
+      setSettingsSchoolName(stg.schoolName);
+      setEnvManagedPassword(stg.envManagedPassword);
+    } finally {
+      setTeachersLoading(false);
+    }
   }, []);
 
   const loadTests = useCallback(async () => {
@@ -612,7 +619,14 @@ export function AdminPanel({
               </div>
 
               <div className="glass-surface-strong rounded-[1.65rem] overflow-hidden border border-white/90 shadow-[0_22px_55px_-35px_rgba(25,45,100,.3)]">
-                {teachers.length === 0 ? (
+                {teachersLoading ? (
+                  <div className="relative min-h-[240px] p-4">
+                    <div className="animate-pulse space-y-3" aria-hidden="true">
+                      {[1, 2, 3].map((item) => <div key={item} className="h-14 rounded-2xl bg-slate-100" />)}
+                    </div>
+                    <LoadingScreen label="O‘qituvchilar yuklanmoqda" />
+                  </div>
+                ) : teachers.length === 0 ? (
                   <div className="p-12 text-center text-sm text-slate-500">
                     Hozircha o‘qituvchilar qo‘shilmagan. Birinchi o‘qituvchini yarating.
                   </div>

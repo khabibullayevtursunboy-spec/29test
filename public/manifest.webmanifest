@@ -1,0 +1,21 @@
+{
+  "name": "SCHOOL TEST SYSTEM",
+  "short_name": "SchoolTest",
+  "description": "5-11 sinflar uchun onlayn test platformasi",
+  "lang": "uz",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8faff",
+  "theme_color": "#172b68",
+  "orientation": "any",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/icon-192.svg", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "/icon-512.svg", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "O‘qituvchi paneli", "url": "/" },
+    { "name": "Administrator paneli", "url": "/" }
+  ]
+}

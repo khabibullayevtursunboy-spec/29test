@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { GraduationCap } from 'lucide-react';
+import { Download, GraduationCap } from 'lucide-react';
 import { apiRequest, setAuthToken } from './lib/api';
 import type { AdminUser, SchoolClass, SessionUser, StudentUser, SubjectItem, TeacherUser } from './types';
 import { AdminLoginModal, RoleChoiceModal, TeacherLoginModal } from './components/Modals';
@@ -8,6 +8,11 @@ import { StudentPortal } from './components/StudentPortal';
 import { TeacherPanel } from './components/TeacherPanel';
 import { AdminPanel } from './components/AdminPanel';
 import { LoadingScreen } from './components/LoadingScreen';
+
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
 
 export default function App() {
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -19,6 +24,9 @@ export default function App() {
   const [roleChoiceOpen, setRoleChoiceOpen] = useState(false);
   const [teacherLoginOpen, setTeacherLoginOpen] = useState(false);
   const [adminLoginOpen, setAdminLoginOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [appInstalled, setAppInstalled] = useState(false);
+  const [installMessage, setInstallMessage] = useState('');
 
   // Secret 4-click counter on the final letter "y" of "Made in Tursunboy"
   const secretYClicksRef = useRef<{ count: number; lastTs: number }>({ count: 0, lastTs: 0 });
@@ -44,6 +52,32 @@ export default function App() {
     loadBootstrap();
   }, [loadBootstrap]);
 
+  useEffect(() => {
+    const onBeforeInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPrompt(event as BeforeInstallPromptEvent);
+      setInstallMessage('');
+    };
+    const onAppInstalled = () => {
+      setAppInstalled(true);
+      setInstallPrompt(null);
+      setInstallMessage('Ilova desktopga qo‘shildi.');
+    };
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+    window.addEventListener('appinstalled', onAppInstalled);
+    setAppInstalled(window.matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => undefined);
+    }
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, []);
+
   const handleSecretYClick = () => {
     const now = Date.now();
     if (now - secretYClicksRef.current.lastTs > 2800) {
@@ -62,6 +96,24 @@ export default function App() {
   const handleLogout = () => {
     setAuthToken(null);
     setSessionUser(null);
+  };
+
+  const handleInstallApp = async () => {
+    if (appInstalled) {
+      setInstallMessage('Ilova allaqachon desktopga qo‘shilgan.');
+      return;
+    }
+    if (!installPrompt) {
+      setInstallMessage('Brauzer hali ruxsat bermadi. Manzil qatoridagi “Install app” yoki shu tugmani yana bosib ko‘ring.');
+      return;
+    }
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice.outcome === 'accepted') {
+      setAppInstalled(true);
+      setInstallMessage('Ilova desktopga yuklanmoqda...');
+    }
+    setInstallPrompt(null);
   };
 
   return (
@@ -105,6 +157,17 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
+          <motion.button
+            type="button"
+            onClick={handleInstallApp}
+            whileHover={{ y: -2, scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-500 text-white text-xs font-bold shadow-[0_12px_24px_-12px_rgba(79,70,229,.55)] hover:brightness-110 flex items-center gap-2"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">{appInstalled ? 'Ochish' : 'Ilovani yuklash'}</span>
+            <span className="sm:hidden">{appInstalled ? 'Ochish' : 'Yuklash'}</span>
+          </motion.button>
           {sessionUser ? (
             <span className="text-xs font-semibold text-slate-700 px-3 py-1.5 rounded-xl bg-white/70 border border-white/90 whitespace-nowrap shadow-xs">
               {sessionUser.role === 'admin'
@@ -120,6 +183,12 @@ export default function App() {
           )}
         </div>
       </header>
+
+      {installMessage && (
+        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mx-4 mt-3 rounded-2xl border border-indigo-100 bg-white/90 px-4 py-3 text-sm font-medium text-slate-700 shadow-sm">
+          {installMessage}
+        </motion.div>
+      )}
 
       {/* Main Content */}
       <div className="flex-1">

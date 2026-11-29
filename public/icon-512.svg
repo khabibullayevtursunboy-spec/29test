@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SCHOOL TEST SYSTEM">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10204a"/><stop offset=".58" stop-color="#2858c8"/><stop offset="1" stop-color="#6a5cff"/></linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)"/><rect width="512" height="512" rx="116" fill="url(#glow)"/>
+  <circle cx="256" cy="238" r="112" fill="none" stroke="#bfdbfe" stroke-width="22"/><circle cx="256" cy="238" r="65" fill="#fff"/><path d="M222 241l24 25 52-61" fill="none" stroke="#2858c8" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M171 391h170" stroke="#bfdbfe" stroke-width="24" stroke-linecap="round"/><path d="M210 341h92" stroke="#fff" stroke-width="18" stroke-linecap="round"/>
+</svg>
