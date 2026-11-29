@@ -453,12 +453,43 @@ export function TeacherPanel({
     try {
       const formData = new FormData();
       formData.append('file', wordFile);
-      const result = await apiRequest<{
-        title: string;
+      const started = await apiRequest<{
+        jobId?: string;
+        status?: string;
+        statusUrl?: string;
+        title?: string;
         questions: TeacherQuestionDraft[];
         warnings: string[];
         count: number;
       }>('/api/teacher/import-word', { method: 'POST', body: formData });
+
+      let result = started;
+      if (started.jobId) {
+        const statusPath = started.statusUrl || `/api/teacher/import-word/${started.jobId}`;
+        while (true) {
+          const job = await apiRequest<{
+            status: 'processing' | 'ready' | 'error';
+            title?: string;
+            questions: TeacherQuestionDraft[];
+            warnings: string[];
+            count: number;
+            error?: string | null;
+          }>(statusPath);
+          if (job.questions.length > 0) setQuestions(job.questions);
+          if (job.status === 'error') throw new Error(job.error || 'Word faylni tahlil qilishda xatolik yuz berdi.');
+          if (job.status === 'ready') {
+            result = {
+              title: job.title || '',
+              questions: job.questions,
+              warnings: job.warnings || [],
+              count: job.count,
+            };
+            break;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
+      }
+
       setQuestions(result.questions);
       if (!testTitle.trim() && result.title) setTestTitle(result.title);
       setWordImportWarnings(result.warnings || []);
