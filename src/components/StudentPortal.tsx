@@ -178,15 +178,18 @@ export function StudentPortal({
       setConfirmFinishOpen(false);
       setSubmittingState('saving');
       try {
-        await apiRequest<{ success: boolean; message: string }>(
+        const result = await apiRequest<{ success: boolean; message: string; loginLockMinutes?: number; loginLockedUntil?: string }>(
           `/api/student/attempts/${session.attemptId}/submit`,
           {
             method: 'POST',
             body: JSON.stringify({ timedOut }),
           }
         );
+        const lockedUntil = result.loginLockedUntil ? new Date(result.loginLockedUntil) : null;
+        const lockMessage = `Test yakunlandi. Login ${result.loginLockMinutes ?? 25} daqiqaga yopilgan.${lockedUntil ? ` ${lockedUntil.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })} da qayta urining.` : ''}`;
         setTimeout(() => {
           setSubmittingState('done');
+          setLoginError(lockMessage);
         }, 700);
       } catch (err: any) {
         setSubmittingState('idle');
@@ -642,7 +645,7 @@ export function StudentPortal({
                   onClick={() => {
                     setSession(null);
                     setSubmittingState('idle');
-                    fetchTests(false);
+                    onStudentLogout();
                   }}
                   className="px-6 py-3 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 hover:from-slate-800 hover:to-indigo-900 text-white text-sm font-semibold shadow-md transition-all"
                 >

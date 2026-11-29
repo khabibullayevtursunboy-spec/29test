@@ -37,6 +37,7 @@ import type {
 } from '../types';
 import { ClassBarChart, GradeDistributionChart } from './Charts';
 import { ConfirmModal } from './Modals';
+import { ResultsAnalytics } from './ResultsAnalytics';
 
 type TeacherTab = 'dashboard' | 'create' | 'tests' | 'results' | 'statistics' | 'violations' | 'profile';
 
@@ -171,6 +172,7 @@ export function TeacherPanel({
   const [curPass, setCurPass] = useState('');
   const [newPass, setNewPass] = useState('');
   const [profStatus, setProfStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [studentLoginLockMinutes, setStudentLoginLockMinutes] = useState('25');
 
   const loadMeta = useCallback(async () => {
     try {
@@ -362,7 +364,11 @@ export function TeacherPanel({
   }, [loadMeta, loadDashboard, loadTests]);
 
   useEffect(() => {
-    if (activeTab === 'dashboard') loadDashboard();
+    if (activeTab === 'dashboard') {
+      loadDashboard();
+      loadTests();
+      loadResults();
+    }
     if (activeTab === 'tests') loadTests();
     if (activeTab === 'results') {
       loadTests();
@@ -370,6 +376,11 @@ export function TeacherPanel({
     }
     if (activeTab === 'statistics') loadStatistics();
     if (activeTab === 'violations') loadViolations();
+    if (activeTab === 'profile') {
+      apiRequest<{ studentLoginLockMinutes: number }>('/api/teacher/student-login-lock')
+        .then((data) => setStudentLoginLockMinutes(String(data.studentLoginLockMinutes ?? 25)))
+        .catch(() => undefined);
+    }
   }, [activeTab, loadDashboard, loadTests, loadResults, loadStatistics, loadViolations]);
 
   useEffect(() => {
@@ -597,7 +608,16 @@ export function TeacherPanel({
         phone: profPhone.trim(),
         bio: profBio.trim(),
       });
-      setProfStatus({ type: 'ok', text: 'Profil ma’lumotlari saqlandi.' });
+      const minutes = Number(studentLoginLockMinutes);
+      if (!Number.isInteger(minutes) || minutes < 0 || minutes > 1440) {
+        setProfStatus({ type: 'err', text: 'Login yopish vaqti 0 dan 1440 daqiqagacha bo‘lishi kerak.' });
+        return;
+      }
+      await apiRequest('/api/teacher/student-login-lock', {
+        method: 'PUT',
+        body: JSON.stringify({ studentLoginLockMinutes: minutes }),
+      });
+      setProfStatus({ type: 'ok', text: `Profil saqlandi. O‘quvchi login yopish: ${minutes} daqiqa.` });
     } catch (err: any) {
       setProfStatus({ type: 'err', text: err?.message || 'Saqlashda xatolik.' });
     }
@@ -861,6 +881,8 @@ export function TeacherPanel({
                       <GradeDistributionChart grades={gradeCounts} />
                     </div>
                   </div>
+
+                  <ResultsAnalytics results={results} classes={classes} />
                 </>
               )}
             </motion.div>
@@ -1977,6 +1999,23 @@ export function TeacherPanel({
                       onChange={(e) => setProfBio(e.target.value)}
                       className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl"
                     />
+                  </div>
+
+                  <div className="rounded-2xl border border-indigo-100 bg-indigo-50/50 p-4">
+                    <label className="block text-xs font-semibold text-slate-800 mb-1.5">
+                      O‘quvchi test yakunlagandan keyin login yopiladi (daqiqa)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={1440}
+                      step={1}
+                      required
+                      value={studentLoginLockMinutes}
+                      onChange={(e) => setStudentLoginLockMinutes(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm bg-white border border-indigo-100 rounded-xl"
+                    />
+                    <p className="text-xs text-slate-500 mt-1.5">Standart: 25. `0` qo‘ysangiz yopilish o‘chadi.</p>
                   </div>
 
                   <div className="pt-3 border-t border-slate-100 space-y-3">

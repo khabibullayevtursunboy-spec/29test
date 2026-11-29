@@ -7,6 +7,7 @@ import { AdminLoginModal, RoleChoiceModal, TeacherLoginModal } from './component
 import { StudentPortal } from './components/StudentPortal';
 import { TeacherPanel } from './components/TeacherPanel';
 import { AdminPanel } from './components/AdminPanel';
+import { LoadingScreen } from './components/LoadingScreen';
 
 export default function App() {
   const [classes, setClasses] = useState<SchoolClass[]>([]);
@@ -123,18 +124,7 @@ export default function App() {
       {/* Main Content */}
       <div className="flex-1">
         {bootLoading ? (
-          <div className="max-w-6xl mx-auto px-4 py-12">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="h-[520px] rounded-3xl bg-white/40 backdrop-blur-xl border border-white/60 animate-pulse" />
-              <div className="h-[520px] rounded-3xl glass-surface p-8 space-y-4 animate-pulse">
-                <div className="h-7 w-48 bg-slate-200/80 rounded-lg" />
-                <div className="h-4 w-72 bg-slate-100/90 rounded-lg" />
-                <div className="h-11 bg-slate-100/90 rounded-xl mt-6" />
-                <div className="h-11 bg-slate-100/90 rounded-xl" />
-                <div className="h-11 bg-slate-100/90 rounded-xl" />
-              </div>
-            </div>
-          </div>
+          <LoadingScreen label="Platformani yuklash" />
         ) : (
           <AnimatePresence mode="wait">
             {sessionUser?.role === 'teacher' ? (
