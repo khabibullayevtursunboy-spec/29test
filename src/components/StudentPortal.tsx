@@ -4,15 +4,21 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
+  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Clock,
   Flag,
+  GraduationCap,
   HelpCircle,
+  KeyRound,
   LogOut,
   Play,
   ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  User,
   UserCheck,
 } from 'lucide-react';
 import { apiRequest, setAuthToken } from '../lib/api';
@@ -39,6 +45,31 @@ interface ActiveTestSession {
   };
   questions: StudentQuestion[];
   answers: Record<number, StudentAnswerDraft>;
+}
+
+/* ------------------------------------------------------------------ */
+/* Dizayn tokenlari (faqat ko'rinish uchun)                            */
+/* ------------------------------------------------------------------ */
+const CARD =
+  'relative rounded-[1.75rem] border border-white/80 bg-white/70 backdrop-blur-2xl shadow-[0_30px_80px_-40px_rgba(30,50,130,.38),inset_0_1px_0_rgba(255,255,255,.95)]';
+const CARD_SOFT =
+  'relative rounded-3xl border border-white/80 bg-white/60 backdrop-blur-xl shadow-[0_24px_60px_-36px_rgba(30,50,130,.32),inset_0_1px_0_rgba(255,255,255,.9)]';
+const BTN_PRIMARY =
+  'relative overflow-hidden bg-gradient-to-r from-[#0f1d4a] via-[#2346a5] to-[#4b7cf0] text-white shadow-[0_14px_30px_-12px_rgba(40,83,190,.7),inset_0_1px_0_rgba(255,255,255,.25)] hover:shadow-[0_18px_36px_-12px_rgba(40,83,190,.85),inset_0_1px_0_rgba(255,255,255,.3)] transition-all';
+const BTN_GHOST =
+  'bg-white/80 border border-white text-slate-700 hover:bg-white hover:text-slate-950 shadow-[0_8px_20px_-14px_rgba(30,50,130,.4)] transition-all';
+const FIELD =
+  'w-full rounded-2xl border border-slate-200/80 bg-white/80 py-3 pl-11 pr-4 text-sm text-slate-900 placeholder:text-slate-400 shadow-[inset_0_1px_2px_rgba(15,23,42,.04)] outline-none transition-all focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-500/15';
+
+function Shine() {
+  return (
+    <motion.span
+      aria-hidden
+      animate={{ x: ['-130%', '230%'] }}
+      transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut', repeatDelay: 1.6 }}
+      className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+    />
+  );
 }
 
 export function StudentPortal({
@@ -345,10 +376,10 @@ export function StudentPortal({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
           {/* Left Showcase Column */}
           <motion.div
-            initial={{ opacity: 0, x: -16 }}
+            initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 group relative isolate rounded-[2rem] overflow-hidden bg-[#101d42] border border-white/30 shadow-[0_35px_90px_-35px_rgba(20,35,80,.55)] min-h-[390px] lg:min-h-[610px] flex flex-col justify-between p-7 sm:p-9 lg:p-10 text-white"
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="lg:col-span-6 group relative isolate rounded-[2.25rem] overflow-hidden bg-[#0b1536] border border-white/20 shadow-[0_45px_110px_-40px_rgba(20,35,100,.7)] min-h-[420px] lg:min-h-[640px] flex flex-col justify-between p-7 sm:p-9 lg:p-11 text-white"
           >
             {!imgFailed ? (
               <img
@@ -356,26 +387,97 @@ export function StudentPortal({
                 alt="Akademik test muhiti"
                 referrerPolicy="no-referrer"
                 onError={() => setImgFailed(true)}
-                className="absolute inset-0 w-full h-full object-cover opacity-80 scale-[1.04] transition-transform duration-1000 group-hover:scale-110"
+                className="absolute inset-0 w-full h-full object-cover opacity-70 scale-[1.04] transition-transform duration-[1400ms] group-hover:scale-110"
               />
             ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950" />
+              <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-[#14226b] to-indigo-950" />
             )}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_15%,rgba(80,150,255,.28),transparent_32%),linear-gradient(180deg,rgba(8,18,45,.18)_0%,rgba(8,18,45,.48)_45%,rgba(8,18,45,.96)_100%)]" />\n            <div className="absolute -right-24 top-24 w-72 h-72 rounded-full border border-white/10 shadow-[0_0_90px_rgba(90,150,255,.16)]" />\n            <div className="absolute -right-12 top-36 w-48 h-48 rounded-full border border-white/10" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_12%,rgba(80,150,255,.38),transparent_34%),radial-gradient(circle_at_10%_85%,rgba(139,92,246,.28),transparent_38%),linear-gradient(180deg,rgba(8,18,45,.2)_0%,rgba(8,18,45,.55)_45%,rgba(6,12,36,.97)_100%)]" />
 
-            <div className="relative z-10 flex items-center justify-between">
-              <span className="text-xs font-semibold tracking-wide text-sky-300 px-3 py-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15">
+            {/* Nozik to'r */}
+            <div
+              aria-hidden
+              className="absolute inset-0 opacity-60 [background-image:linear-gradient(to_right,rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,.06)_1px,transparent_1px)] [background-size:42px_42px] [mask-image:radial-gradient(ellipse_at_70%_20%,black_10%,transparent_65%)]"
+            />
+
+            {/* Aylanuvchi orbitlar */}
+            <motion.div
+              aria-hidden
+              animate={{ rotate: 360 }}
+              transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
+              className="absolute -right-28 top-16 w-80 h-80 rounded-full border border-dashed border-white/20"
+            >
+              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-sky-300 shadow-[0_0_20px_6px_rgba(125,211,252,.7)]" />
+            </motion.div>
+            <motion.div
+              aria-hidden
+              animate={{ rotate: -360 }}
+              transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
+              className="absolute -right-14 top-32 w-52 h-52 rounded-full border border-white/15 shadow-[0_0_90px_rgba(90,150,255,.22)]"
+            >
+              <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-violet-300 shadow-[0_0_14px_4px_rgba(196,181,253,.7)]" />
+            </motion.div>
+
+            <div className="relative z-10 flex items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-sky-200 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,.2)]">
+                <GraduationCap className="w-3.5 h-3.5" />
                 {schoolName}
               </span>
-              <span className="text-xs text-slate-200 tabular-nums px-3 py-1 rounded-xl bg-white/10 backdrop-blur-md border border-white/15">
+              <span className="text-xs text-slate-100 tabular-nums px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xl border border-white/20">
                 5–11-sinflar
               </span>
             </div>
 
-            <div className="relative z-10 space-y-5">
-              <div className="max-w-md space-y-3">
+            {/* Dekorativ jonli test ko'rinishi */}
+            <motion.div
+              aria-hidden
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.35, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+              className="relative z-10 hidden sm:block self-end w-60 -mt-4"
+            >
+              <motion.div
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+                className="rounded-2xl border border-white/25 bg-white/10 p-4 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,.55),inset_0_1px_0_rgba(255,255,255,.25)]"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2 py-1 text-[11px] font-semibold text-sky-100 tabular-nums">
+                    <Clock className="w-3 h-3" /> 24:59
+                  </span>
+                  <span className="flex gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
+                    <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
+                  </span>
+                </div>
+                <div className="mt-3 space-y-2">
+                  <div className="h-2 w-5/6 rounded-full bg-white/30" />
+                  <div className="h-2 w-2/3 rounded-full bg-white/20" />
+                </div>
+                <div className="mt-3 space-y-1.5">
+                  {[true, false, false].map((on, i) => (
+                    <div
+                      key={i}
+                      className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 ${
+                        on ? 'border-sky-300/60 bg-sky-400/25' : 'border-white/15 bg-white/5'
+                      }`}
+                    >
+                      <span className={`h-3.5 w-3.5 rounded-md ${on ? 'bg-sky-300' : 'bg-white/25'}`} />
+                      <span className={`h-1.5 rounded-full ${on ? 'w-24 bg-white/70' : 'w-16 bg-white/25'}`} />
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </motion.div>
+
+            <div className="relative z-10 space-y-6">
+              <div className="max-w-md space-y-3.5">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-sky-300">
+                  <Sparkles className="w-3.5 h-3.5" /> Onlayn test platformasi
+                </span>
                 <h1
-                  className="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight"
+                  className="text-3xl sm:text-[2.1rem] font-extrabold tracking-tight text-white leading-[1.15]"
                   style={{ textWrap: 'balance' }}
                 >
                   Bilimingizni aniq va xolis onlayn test tizimida sinab ko‘ring
@@ -385,18 +487,18 @@ export function StudentPortal({
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-inner">
+              <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-white/10 backdrop-blur-2xl border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,.2)]">
                 <div>
-                  <p className="text-xs text-sky-200">Saqlash</p>
-                  <p className="text-sm font-semibold text-white mt-0.5">Avtomatik</p>
+                  <p className="text-[11px] uppercase tracking-wider text-sky-200">Saqlash</p>
+                  <p className="text-sm font-semibold text-white mt-1">Avtomatik</p>
                 </div>
                 <div className="border-l border-white/15 pl-3">
-                  <p className="text-xs text-sky-200">Nazorat</p>
-                  <p className="text-sm font-semibold text-white mt-0.5">Qat’iy rejim</p>
+                  <p className="text-[11px] uppercase tracking-wider text-sky-200">Nazorat</p>
+                  <p className="text-sm font-semibold text-white mt-1">Qat’iy rejim</p>
                 </div>
                 <div className="border-l border-white/15 pl-3">
-                  <p className="text-xs text-sky-200">Baholash</p>
-                  <p className="text-sm font-semibold text-white mt-0.5">Xolis tizim</p>
+                  <p className="text-[11px] uppercase tracking-wider text-sky-200">Baholash</p>
+                  <p className="text-sm font-semibold text-white mt-1">Xolis tizim</p>
                 </div>
               </div>
             </div>
@@ -404,99 +506,128 @@ export function StudentPortal({
 
           {/* Right Frosted Glass Login Card */}
           <motion.div
-            initial={{ opacity: 0, x: 16 }}
+            initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1], delay: 0.05 }}
-            className="lg:col-span-6 relative glass-surface-strong rounded-[2rem] p-6 sm:p-9 lg:p-11 flex flex-col justify-center border-white/90 shadow-[0_35px_90px_-40px_rgba(29,55,120,.30)]"
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.06 }}
+            className={`${CARD} lg:col-span-6 overflow-hidden rounded-[2.25rem] p-6 sm:p-10 lg:p-12 flex flex-col justify-center`}
           >
-            <div className="mb-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50/80 px-3 py-1.5 text-[11px] font-bold uppercase tracking-[.14em] text-blue-700 mb-4"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_4px_rgba(16,185,129,.12)]" /> Xavfsiz kirish</div>\n              <h2 className="text-3xl sm:text-[2.1rem] font-extrabold text-slate-950 tracking-tight">O‘quvchi kabineti</h2>
-              <p className="mt-1.5 text-sm text-slate-500">
+            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-sky-400/25 blur-3xl" />
+            <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-violet-400/20 blur-3xl" />
+
+            <div className="relative mb-8">
+              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[.14em] text-emerald-700 mb-5">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                Xavfsiz kirish
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-slate-950 via-[#1f3a8a] to-slate-950 bg-clip-text text-transparent">
+                O‘quvchi kabineti
+              </h2>
+              <p className="mt-2 text-sm text-slate-500 leading-relaxed">
                 Testni boshlash uchun ism, familiya va sinfingizni kiriting.
               </p>
             </div>
 
-            <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <form onSubmit={handleLoginSubmit} className="relative space-y-4">
               {loginError && (
                 <motion.div
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="p-3.5 rounded-2xl bg-rose-50/90 backdrop-blur-md border border-rose-200 text-sm text-rose-700"
+                  className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-rose-50/95 border border-rose-200 text-sm text-rose-700 shadow-[0_10px_24px_-16px_rgba(244,63,94,.5)]"
                 >
-                  {loginError}
+                  <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
+                  <span>{loginError}</span>
                 </motion.div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Ismi</label>
-                  <input
-                    type="text"
-                    required
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Masalan: Jasur"
-                    className="w-full px-3.5 py-2.5 text-sm bg-white/75 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all shadow-xs"
-                  />
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Ismi</label>
+                  <div className="relative">
+                    <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      required
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="Masalan: Jasur"
+                      className={FIELD}
+                    />
+                  </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1.5">Familiyasi</label>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Familiyasi</label>
+                  <div className="relative">
+                    <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                    <input
+                      type="text"
+                      required
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      placeholder="Masalan: Alimov"
+                      className={FIELD}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Sinfi</label>
+                <div className="relative">
+                  <GraduationCap className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                  <select
+                    required
+                    value={classId}
+                    onChange={(e) => setClassId(e.target.value)}
+                    className={`${FIELD} cursor-pointer`}
+                  >
+                    <option value="">Sinfingizni tanlang</option>
+                    {classes.map((cls) => (
+                      <option key={cls.id} value={cls.id}>
+                        {cls.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="text-xs font-semibold text-slate-700">Individual o‘quvchi kodi</label>
+                  <span className="text-[11px] text-slate-400 text-right">Ixtiyoriy (avval berilgan bo‘lsa)</span>
+                </div>
+                <div className="relative">
+                  <KeyRound className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                   <input
                     type="text"
-                    required
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Masalan: Alimov"
-                    className="w-full px-3.5 py-2.5 text-sm bg-white/75 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all shadow-xs"
+                    value={studentCode}
+                    onChange={(e) => setStudentCode(e.target.value.toUpperCase())}
+                    placeholder="Masalan: STS-A7K9P2"
+                    className={`${FIELD} font-mono uppercase tracking-wider`}
                   />
                 </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1.5">Sinfi</label>
-                <select
-                  required
-                  value={classId}
-                  onChange={(e) => setClassId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-white/75 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all shadow-xs"
-                >
-                  <option value="">Sinfingizni tanlang</option>
-                  {classes.map((cls) => (
-                    <option key={cls.id} value={cls.id}>
-                      {cls.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-medium text-slate-700">Individual o‘quvchi kodi</label>
-                  <span className="text-xs text-slate-400">Ixtiyoriy (avval berilgan bo‘lsa)</span>
-                </div>
-                <input
-                  type="text"
-                  value={studentCode}
-                  onChange={(e) => setStudentCode(e.target.value.toUpperCase())}
-                  placeholder="Masalan: STS-A7K9P2"
-                  className="w-full px-3.5 py-2.5 text-sm font-mono uppercase bg-white/75 border border-white/90 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all shadow-xs"
-                />
               </div>
 
               <div className="pt-3">
                 <motion.button
-                  whileHover={{ y: -1.5, scale: 1.005 }}
+                  whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.985 }}
                   type="submit"
                   disabled={loginLoading}
-                  className="w-full py-4 px-5 rounded-2xl bg-gradient-to-r from-[#142653] via-[#2346a5] to-[#3976e8] hover:from-[#1a3268] hover:to-[#2865d5] text-white text-sm font-bold flex items-center justify-center gap-2 shadow-[0_16px_30px_-12px_rgba(40,83,190,.62)] transition-all disabled:opacity-60"
+                  className={`${BTN_PRIMARY} w-full py-4 px-5 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60`}
                 >
+                  <Shine />
                   {loginLoading ? (
-                    <span>Tekshirilmoqda...</span>
+                    <span className="relative flex items-center gap-2">
+                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                      Tekshirilmoqda...
+                    </span>
                   ) : (
                     <>
-                      <span>Kirish va testlarni ko‘rish</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <span className="relative">Kirish va testlarni ko‘rish</span>
+                      <ArrowRight className="relative w-4 h-4" />
                     </>
                   )}
                 </motion.button>
@@ -512,34 +643,40 @@ export function StudentPortal({
               icon: Clock,
               title: 'Aniq vaqt boshqaruvi',
               desc: 'Har bir test server vaqti bilan nazorat qilinadi va vaqt tugaganda avtomatik yuboriladi.',
+              tone: 'from-sky-500 to-blue-600',
             },
             {
               icon: BookOpen,
               title: '4 xil savol formati',
               desc: 'Bitta javobli, ko‘p javobli, Ha/Yo‘q hamda matnli savollar bilan qulay ishlash.',
+              tone: 'from-indigo-500 to-violet-600',
             },
             {
               icon: UserCheck,
               title: 'Shaxsiy identifikatsiya',
               desc: 'Har bir o‘quvchi uchun individual kod orqali xavfsiz kirish va urinishlar nazorati.',
+              tone: 'from-violet-500 to-fuchsia-600',
             },
           ].map((item, idx) => {
             const Icon = item.icon;
             return (
               <motion.div
                 key={item.title}
-                initial={{ opacity: 0, y: 12 }}
+                initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.1 + idx * 0.06, duration: 0.3 }}
-                whileHover={{ y: -3 }}
-                className="glass-surface group rounded-2xl p-5 flex items-start gap-3.5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_22px_45px_-24px_rgba(35,70,150,.35)]"
+                transition={{ delay: 0.15 + idx * 0.08, duration: 0.4 }}
+                whileHover={{ y: -4 }}
+                className={`${CARD_SOFT} group overflow-hidden p-5 flex items-start gap-4 transition-shadow duration-300 hover:shadow-[0_30px_60px_-26px_rgba(35,70,150,.45)]`}
               >
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/15 to-indigo-500/15 border border-white/90 text-sky-700 flex items-center justify-center shrink-0">
-                  <Icon className="w-4 h-4" />
+                <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br from-sky-300/30 to-violet-300/30 blur-2xl transition-opacity group-hover:opacity-100 opacity-60" />
+                <div
+                  className={`relative w-11 h-11 rounded-2xl bg-gradient-to-br ${item.tone} text-white flex items-center justify-center shrink-0 shadow-[0_12px_24px_-10px_rgba(60,80,220,.65),inset_0_1px_0_rgba(255,255,255,.35)] transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3`}
+                >
+                  <Icon className="w-5 h-5" />
                 </div>
-                <div>
-                  <h3 className="text-sm font-semibold text-slate-900">{item.title}</h3>
-                  <p className="text-xs text-slate-500 mt-1 leading-relaxed">{item.desc}</p>
+                <div className="relative">
+                  <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">{item.desc}</p>
                 </div>
               </motion.div>
             );
@@ -559,29 +696,42 @@ export function StudentPortal({
           initial={{ opacity: 0, scale: 0.92, y: 14 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-          className="glass-surface-strong rounded-3xl border-rose-200/80 p-8 sm:p-10 text-center space-y-5"
+          className={`${CARD} overflow-hidden !border-rose-200/80 p-8 sm:p-11 text-center space-y-6`}
         >
-          <motion.div
-            initial={{ scale: 0.4, rotate: -12 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', stiffness: 280, damping: 18 }}
-            className="w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 border border-rose-300/80 text-rose-600 flex items-center justify-center"
-          >
-            <ShieldAlert className="w-9 h-9" />
-          </motion.div>
-          <div>
-            <h2 className="text-2xl font-bold text-rose-700">Testdan chiqarildingiz!</h2>
-            <p className="mt-2.5 text-sm text-slate-700 leading-relaxed">
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-rose-400 via-red-500 to-orange-400" />
+          <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-56 w-56 -translate-x-1/2 rounded-full bg-rose-400/25 blur-3xl" />
+
+          <div className="relative mx-auto h-20 w-20">
+            <motion.span
+              aria-hidden
+              animate={{ scale: [1, 1.6], opacity: [0.5, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: 'easeOut' }}
+              className="absolute inset-0 rounded-3xl bg-rose-400"
+            />
+            <motion.div
+              initial={{ scale: 0.4, rotate: -12 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 18 }}
+              className="relative flex h-full w-full items-center justify-center rounded-3xl bg-gradient-to-br from-rose-500 to-red-600 text-white shadow-[0_20px_40px_-12px_rgba(225,29,72,.6),inset_0_1px_0_rgba(255,255,255,.35)]"
+            >
+              <ShieldAlert className="w-10 h-10" />
+            </motion.div>
+          </div>
+          <div className="relative">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-700">Testdan chiqarildingiz!</h2>
+            <p className="mt-3 text-sm text-slate-700 leading-relaxed">
               Test davomida boshqa oyna yoki brauzer tabiga o‘tganingiz uchun tizim sizni testdan avtomatik chiqardi va bu holat o‘qituvchi panelida qizil belgi bilan qayd etildi.
             </p>
             {terminatedReason && (
-              <p className="mt-2 text-xs text-rose-600 font-medium">{terminatedReason}</p>
+              <p className="mt-4 rounded-xl border border-rose-200 bg-rose-50/90 px-3.5 py-2.5 text-xs text-rose-700 font-medium">
+                {terminatedReason}
+              </p>
             )}
           </div>
-          <div className="pt-3">
+          <div className="relative pt-2">
             <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.97 }}
               type="button"
               onClick={() => {
                 setSession(null);
@@ -589,9 +739,10 @@ export function StudentPortal({
                 setTerminatedReason('');
                 fetchTests(false);
               }}
-              className="px-6 py-3 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 hover:from-slate-800 hover:to-indigo-900 text-white text-sm font-semibold shadow-md transition-all"
+              className={`${BTN_PRIMARY} px-7 py-3.5 rounded-2xl text-sm font-bold`}
             >
-              Bosh sahifaga qaytish
+              <Shine />
+              <span className="relative">Bosh sahifaga qaytish</span>
             </motion.button>
           </div>
         </motion.div>
@@ -609,47 +760,80 @@ export function StudentPortal({
           initial={{ opacity: 0, scale: 0.94, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-          className="glass-surface-strong rounded-3xl p-8 sm:p-10 text-center"
+          className={`${CARD} overflow-hidden p-8 sm:p-11 text-center`}
         >
           {submittingState === 'saving' ? (
-            <div className="space-y-5 py-6">
-              <div className="w-14 h-14 mx-auto rounded-2xl bg-sky-500/15 border border-sky-200 flex items-center justify-center">
-                <div className="w-7 h-7 border-3 border-sky-600 border-t-transparent rounded-full animate-spin" />
+            <div className="relative space-y-6 py-6">
+              <div aria-hidden className="pointer-events-none absolute -top-20 left-1/2 h-52 w-52 -translate-x-1/2 rounded-full bg-sky-400/25 blur-3xl" />
+              <div className="relative mx-auto h-24 w-24">
+                <motion.div
+                  aria-hidden
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 2.6, repeat: Infinity, ease: 'linear' }}
+                  className="absolute inset-0 rounded-full border-[3px] border-transparent border-r-violet-500 border-t-sky-500"
+                />
+                <motion.div
+                  aria-hidden
+                  animate={{ rotate: -360 }}
+                  transition={{ duration: 4, repeat: Infinity, ease: 'linear' }}
+                  className="absolute inset-3 rounded-full border-2 border-dashed border-indigo-300"
+                />
+                <div className="absolute inset-6 flex items-center justify-center rounded-2xl bg-gradient-to-br from-[#10204a] via-[#2858c8] to-[#6a5cff] shadow-[0_14px_30px_-10px_rgba(49,89,217,.8),inset_0_1px_0_rgba(255,255,255,.3)]">
+                  <div className="h-5 w-5 animate-spin rounded-full border-[3px] border-white/30 border-t-white" />
+                </div>
               </div>
-              <div>
-                <h2 className="text-xl font-bold text-slate-900">Javoblaringiz saqlanmoqda...</h2>
-                <p className="mt-1.5 text-sm text-slate-500">Iltimos, sahifani yopmang.</p>
+              <div className="relative">
+                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900">Javoblaringiz saqlanmoqda...</h2>
+                <p className="mt-2 text-sm text-slate-500">Iltimos, sahifani yopmang.</p>
+              </div>
+              <div className="relative mx-auto h-1.5 w-44 overflow-hidden rounded-full bg-slate-200/80">
+                <motion.div
+                  animate={{ x: ['-110%', '210%'] }}
+                  transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
+                  className="h-full w-1/2 rounded-full bg-gradient-to-r from-sky-400 via-indigo-500 to-violet-500"
+                />
               </div>
             </div>
           ) : (
-            <div className="space-y-5 py-4">
-              <motion.div
-                initial={{ scale: 0.4, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-                className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-200 text-emerald-600 flex items-center justify-center"
-              >
-                <CheckCircle2 className="w-9 h-9" />
-              </motion.div>
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900">Test muvaffaqiyatli yakunlandi!</h2>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            <div className="relative space-y-6 py-4">
+              <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-11 h-1.5 bg-gradient-to-r from-emerald-400 via-teal-400 to-sky-400" />
+              <div aria-hidden className="pointer-events-none absolute -top-16 left-1/2 h-52 w-52 -translate-x-1/2 rounded-full bg-emerald-400/25 blur-3xl" />
+              <div className="relative mx-auto h-20 w-20">
+                <motion.span
+                  aria-hidden
+                  animate={{ scale: [1, 1.7], opacity: [0.45, 0] }}
+                  transition={{ duration: 2, repeat: Infinity, ease: 'easeOut' }}
+                  className="absolute inset-0 rounded-3xl bg-emerald-400"
+                />
+                <motion.div
+                  initial={{ scale: 0.4, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+                  className="relative flex h-full w-full items-center justify-center rounded-3xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-[0_20px_40px_-12px_rgba(16,185,129,.65),inset_0_1px_0_rgba(255,255,255,.4)]"
+                >
+                  <CheckCircle2 className="w-10 h-10" />
+                </motion.div>
+              </div>
+              <div className="relative">
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">Test muvaffaqiyatli yakunlandi!</h2>
+                <p className="mt-3 text-sm text-slate-600 leading-relaxed">
                   Barcha javoblaringiz tizimga xavfsiz tarzda yuborildi. Natijalar o‘qituvchi tomonidan ko‘rib chiqiladi.
                 </p>
               </div>
-              <div className="pt-3">
+              <div className="relative pt-2">
                 <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={() => {
                     setSession(null);
                     setSubmittingState('idle');
                     onStudentLogout();
                   }}
-                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-slate-900 to-indigo-950 hover:from-slate-800 hover:to-indigo-900 text-white text-sm font-semibold shadow-md transition-all"
+                  className={`${BTN_PRIMARY} px-7 py-3.5 rounded-2xl text-sm font-bold`}
                 >
-                  Bosh sahifaga qaytish
+                  <Shine />
+                  <span className="relative">Bosh sahifaga qaytish</span>
                 </motion.button>
               </div>
             </div>
@@ -669,25 +853,45 @@ export function StudentPortal({
           initial={{ opacity: 0, y: 14, scale: 0.95 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ type: 'spring', stiffness: 280, damping: 24 }}
-          className="glass-surface-strong rounded-3xl p-10 text-center space-y-5"
+          className={`${CARD} overflow-hidden rounded-[2.25rem] p-10 text-center space-y-5`}
         >
-          <p className="text-xs font-semibold text-sky-700">{countdownTest.subjectName}</p>
-          <h2 className="text-xl font-bold text-slate-900">{countdownTest.title}</h2>
-          <div className="py-4">
-            <AnimatePresence mode="wait">
+          <div aria-hidden className="pointer-events-none absolute -top-24 left-1/2 h-60 w-60 -translate-x-1/2 rounded-full bg-indigo-400/25 blur-3xl" />
+          <span className="relative inline-flex items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50/90 px-3.5 py-1.5 text-xs font-bold text-sky-700">
+            <BookOpen className="w-3.5 h-3.5" />
+            {countdownTest.subjectName}
+          </span>
+          <h2 className="relative text-2xl font-extrabold tracking-tight text-slate-900">{countdownTest.title}</h2>
+          <div className="relative py-6">
+            <div className="relative mx-auto h-32 w-32">
               <motion.div
-                key={countdownVal}
-                initial={{ scale: 0.65, opacity: 0, rotate: -8 }}
-                animate={{ scale: 1, opacity: 1, rotate: 0 }}
-                exit={{ scale: 1.25, opacity: 0 }}
-                transition={{ duration: 0.28 }}
-                className="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-sky-900 text-white shadow-xl flex items-center justify-center text-3xl font-bold font-mono tabular-nums"
-              >
-                {countdownVal > 0 ? countdownVal : '1'}
-              </motion.div>
-            </AnimatePresence>
+                aria-hidden
+                animate={{ rotate: 360 }}
+                transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
+                className="absolute inset-0 rounded-full border-2 border-dashed border-indigo-300/80"
+              />
+              <motion.div
+                aria-hidden
+                key={`pulse-${countdownVal}`}
+                initial={{ scale: 0.8, opacity: 0.6 }}
+                animate={{ scale: 1.5, opacity: 0 }}
+                transition={{ duration: 0.65, ease: 'easeOut' }}
+                className="absolute inset-4 rounded-full bg-gradient-to-tr from-sky-400 to-violet-500"
+              />
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={countdownVal}
+                  initial={{ scale: 0.6, opacity: 0, rotate: -10 }}
+                  animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                  exit={{ scale: 1.3, opacity: 0 }}
+                  transition={{ duration: 0.28 }}
+                  className="absolute inset-4 flex items-center justify-center rounded-[1.75rem] bg-gradient-to-br from-[#0f1d4a] via-[#2858c8] to-[#6a5cff] text-white text-5xl font-extrabold font-mono tabular-nums shadow-[0_24px_50px_-14px_rgba(49,89,217,.8),inset_0_1px_0_rgba(255,255,255,.3)]"
+                >
+                  {countdownVal > 0 ? countdownVal : '1'}
+                </motion.div>
+              </AnimatePresence>
+            </div>
           </div>
-          <p className="text-sm text-slate-600">
+          <p className="relative text-sm text-slate-600 leading-relaxed">
             Test boshlanmoqda! Test vaqtida boshqa oyna yoki tabga o‘tmang.
           </p>
         </motion.div>
@@ -711,6 +915,7 @@ export function StudentPortal({
     const flaggedCount = questions.filter((q) => session.answers[q.id]?.isFlagged).length;
     const unansweredCount = questions.length - answeredCount;
     const isUrgentTime = secondsLeft <= 120;
+    const progressPct = Math.round((answeredCount / Math.max(1, questions.length)) * 100);
 
     return (
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -718,26 +923,31 @@ export function StudentPortal({
         <motion.div
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="sticky top-3 z-30 mb-6 glass-surface-strong rounded-2xl overflow-hidden"
+          className={`${CARD} sticky top-3 z-30 mb-6 overflow-hidden !rounded-3xl`}
         >
-          <div className="px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <span className="font-semibold text-sky-700">{session.test.subjectName}</span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">
-                  Savol {currentIdx + 1} / {questions.length}
-                </span>
+          <div className="px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white shadow-[0_12px_24px_-10px_rgba(60,80,220,.7),inset_0_1px_0_rgba(255,255,255,.35)]">
+                <BookOpen className="w-5 h-5" />
               </div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 truncate">{session.test.title}</h2>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-xs text-slate-500">
+                  <span className="font-bold text-sky-700">{session.test.subjectName}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="tabular-nums">
+                    Savol {currentIdx + 1} / {questions.length}
+                  </span>
+                </div>
+                <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 truncate">{session.test.title}</h2>
+              </div>
             </div>
 
             <div className="flex items-center gap-3 shrink-0">
               <div
-                className={`px-3.5 py-2 rounded-xl border flex items-center gap-2 font-mono text-sm font-semibold tabular-nums backdrop-blur-md ${
+                className={`px-4 py-2.5 rounded-2xl border flex items-center gap-2 font-mono text-sm font-bold tabular-nums ${
                   isUrgentTime
-                    ? 'bg-rose-500/15 border-rose-300 text-rose-700 animate-pulse'
-                    : 'bg-white/75 border-white text-slate-900'
+                    ? 'bg-gradient-to-r from-rose-500 to-red-500 border-rose-400 text-white shadow-[0_12px_26px_-10px_rgba(225,29,72,.7)] animate-pulse'
+                    : 'bg-white/90 border-white text-slate-900 shadow-[0_10px_22px_-14px_rgba(30,50,130,.5)]'
                 }`}
               >
                 <Clock className="w-4 h-4" />
@@ -745,42 +955,47 @@ export function StudentPortal({
               </div>
 
               <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+                whileHover={{ y: -1.5 }}
+                whileTap={{ scale: 0.97 }}
                 type="button"
                 onClick={() => setConfirmFinishOpen(true)}
-                className="px-4 py-2 rounded-xl bg-gradient-to-r from-slate-900 to-indigo-950 hover:from-slate-800 hover:to-indigo-900 text-white text-sm font-semibold shadow-sm transition-all whitespace-nowrap"
+                className={`${BTN_PRIMARY} px-4 py-2.5 rounded-2xl text-sm font-bold whitespace-nowrap`}
               >
-                Testni yakunlash
+                <Shine />
+                <span className="relative">Testni yakunlash</span>
               </motion.button>
             </div>
           </div>
           <div className="h-1.5 w-full bg-slate-200/60">
             <motion.div
-              className="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-500"
+              className="h-full bg-gradient-to-r from-sky-500 via-indigo-500 to-violet-500 shadow-[0_0_12px_rgba(99,102,241,.6)]"
               initial={false}
-              animate={{ width: `${Math.round((answeredCount / Math.max(1, questions.length)) * 100)}%` }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              animate={{ width: `${progressPct}%` }}
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             />
           </div>
         </motion.div>
 
         {/* Strict Proctor Notice */}
-        <div className="mb-5 px-4 py-2.5 rounded-2xl bg-sky-500/10 backdrop-blur-md border border-sky-200/80 text-xs text-sky-900 flex items-center gap-2">
-          <ShieldAlert className="w-4 h-4 text-sky-700 shrink-0" />
-          <span>
+        <div className="mb-6 px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-50/95 to-indigo-50/95 border border-sky-200/80 text-xs text-sky-900 flex items-center gap-3 shadow-[0_12px_26px_-20px_rgba(30,80,180,.5)]">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/90 text-sky-700 shadow-sm">
+            <ShieldAlert className="w-4 h-4" />
+          </span>
+          <span className="leading-relaxed">
             Nazorat qoidasi: test davomida boshqa oyna yoki tabga o‘tsangiz, test avtomatik to‘xtatiladi va siz testdan chiqarilasiz.
           </span>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Question Workspace with smooth slide transitions */}
-          <div className="lg:col-span-8 glass-surface-strong rounded-3xl p-6 sm:p-8">
-            <div className="flex items-center justify-between gap-4 pb-5 border-b border-slate-200/70">
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <span className="font-bold text-slate-900 tabular-nums">{currentIdx + 1}-savol</span>
-                <span aria-hidden="true">·</span>
-                <span>
+          <div className={`${CARD} lg:col-span-8 overflow-hidden p-6 sm:p-9`}>
+            <div aria-hidden className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-sky-300/25 blur-3xl" />
+            <div className="relative flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-slate-200/70">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="rounded-xl bg-gradient-to-br from-slate-900 to-indigo-950 px-3 py-1.5 font-bold text-white tabular-nums shadow-sm">
+                  {currentIdx + 1}-savol
+                </span>
+                <span className="rounded-xl border border-slate-200/80 bg-white/80 px-3 py-1.5 font-medium text-slate-600">
                   {currentQ.questionType === 'single_choice'
                     ? 'Bitta to‘g‘ri javob'
                     : currentQ.questionType === 'multiple_choice'
@@ -789,21 +1004,22 @@ export function StudentPortal({
                     ? 'Ha yoki yo‘q'
                     : 'Matnli javob'}
                 </span>
-                <span aria-hidden="true">·</span>
-                <span className="tabular-nums">{currentQ.points} ball</span>
+                <span className="rounded-xl border border-amber-200 bg-amber-50/90 px-3 py-1.5 font-semibold text-amber-800 tabular-nums">
+                  {currentQ.points} ball
+                </span>
               </div>
 
               <motion.button
                 whileTap={{ scale: 0.95 }}
                 type="button"
                 onClick={() => updateAnswer(currentQ.id, { isFlagged: !currentDraft.isFlagged })}
-                className={`px-3 py-1.5 rounded-xl text-xs font-medium flex items-center gap-1.5 border transition-colors whitespace-nowrap ${
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 border transition-all whitespace-nowrap ${
                   currentDraft.isFlagged
-                    ? 'bg-amber-50/90 border-amber-300 text-amber-800'
-                    : 'bg-white/70 border-white/90 text-slate-600 hover:text-slate-900'
+                    ? 'bg-gradient-to-r from-amber-100 to-orange-100 border-amber-300 text-amber-900 shadow-[0_10px_22px_-12px_rgba(245,158,11,.7)]'
+                    : 'bg-white/80 border-white text-slate-600 hover:text-slate-900 hover:bg-white'
                 }`}
               >
-                <Flag className="w-3.5 h-3.5" />
+                <Flag className={`w-3.5 h-3.5 ${currentDraft.isFlagged ? 'fill-amber-400' : ''}`} />
                 <span>{currentDraft.isFlagged ? 'Belgilangan' : 'Savolni belgilash'}</span>
               </motion.button>
             </div>
@@ -811,17 +1027,17 @@ export function StudentPortal({
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentQ.id}
-                initial={{ opacity: 0, x: 14 }}
+                initial={{ opacity: 0, x: 16 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -14 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className="py-6"
+                exit={{ opacity: 0, x: -16 }}
+                transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                className="relative py-7"
               >
-                <h3 className="text-lg sm:text-xl font-semibold text-slate-900 leading-relaxed whitespace-pre-wrap">
+                <h3 className="text-lg sm:text-[1.4rem] font-bold text-slate-900 leading-relaxed whitespace-pre-wrap tracking-tight">
                   {currentQ.questionText}
                 </h3>
 
-                <div className="mt-6 space-y-3">
+                <div className="mt-7 space-y-3">
                   {currentQ.questionType === 'single_choice' &&
                     currentQ.options.map((opt, idx) => {
                       const checked = currentDraft.selectedOptionIds.includes(opt.id);
@@ -829,24 +1045,33 @@ export function StudentPortal({
                       return (
                         <motion.button
                           key={opt.id}
-                          whileHover={{ x: 3 }}
+                          whileHover={{ x: 4 }}
                           whileTap={{ scale: 0.99 }}
                           type="button"
                           onClick={() => updateAnswer(currentQ.id, { selectedOptionIds: [opt.id] })}
-                          className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 ${
+                          className={`group relative w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-4 ${
                             checked
-                              ? 'bg-gradient-to-r from-slate-900 to-indigo-950 border-slate-900 text-white shadow-md'
-                              : 'bg-white/75 border-white/90 text-slate-800 hover:border-sky-300 hover:bg-white'
+                              ? 'bg-gradient-to-r from-[#0f1d4a] via-[#1d3a8a] to-[#2d5fd0] border-transparent text-white shadow-[0_18px_36px_-16px_rgba(40,83,190,.8),inset_0_1px_0_rgba(255,255,255,.2)]'
+                              : 'bg-white/80 border-slate-200/80 text-slate-800 hover:border-sky-300 hover:bg-white hover:shadow-[0_14px_28px_-18px_rgba(30,80,200,.5)]'
                           }`}
                         >
                           <span
-                            className={`w-7 h-7 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 ${
-                              checked ? 'bg-sky-500 text-white' : 'bg-slate-100 text-slate-700'
+                            className={`w-9 h-9 rounded-xl text-sm font-extrabold flex items-center justify-center shrink-0 transition-all ${
+                              checked
+                                ? 'bg-white/20 text-white ring-1 ring-white/40'
+                                : 'bg-slate-100 text-slate-600 group-hover:bg-sky-100 group-hover:text-sky-700'
                             }`}
                           >
                             {letter}
                           </span>
-                          <span className="text-sm sm:text-base">{opt.optionText}</span>
+                          <span className="flex-1 text-sm sm:text-base font-medium">{opt.optionText}</span>
+                          <span
+                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full transition-all ${
+                              checked ? 'bg-emerald-400 text-white scale-100' : 'scale-75 opacity-0'
+                            }`}
+                          >
+                            <Check className="w-3.5 h-3.5" strokeWidth={3} />
+                          </span>
                         </motion.button>
                       );
                     })}
@@ -858,7 +1083,7 @@ export function StudentPortal({
                       return (
                         <motion.button
                           key={opt.id}
-                          whileHover={{ x: 3 }}
+                          whileHover={{ x: 4 }}
                           whileTap={{ scale: 0.99 }}
                           type="button"
                           onClick={() => {
@@ -867,22 +1092,22 @@ export function StudentPortal({
                               : [...currentDraft.selectedOptionIds, opt.id];
                             updateAnswer(currentQ.id, { selectedOptionIds: nextIds });
                           }}
-                          className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-3.5 ${
+                          className={`group relative w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-4 ${
                             checked
-                              ? 'bg-indigo-50/95 border-indigo-400 text-slate-900 shadow-sm'
-                              : 'bg-white/75 border-white/90 text-slate-800 hover:border-indigo-300 hover:bg-white'
+                              ? 'bg-gradient-to-r from-indigo-50 to-violet-50 border-indigo-400 text-slate-900 shadow-[0_16px_32px_-18px_rgba(99,102,241,.7)]'
+                              : 'bg-white/80 border-slate-200/80 text-slate-800 hover:border-indigo-300 hover:bg-white hover:shadow-[0_14px_28px_-18px_rgba(99,102,241,.5)]'
                           }`}
                         >
                           <span
-                            className={`w-6 h-6 rounded-md text-xs font-bold flex items-center justify-center border shrink-0 ${
+                            className={`w-8 h-8 rounded-lg text-xs font-extrabold flex items-center justify-center border-2 shrink-0 transition-all ${
                               checked
-                                ? 'bg-indigo-600 border-indigo-600 text-white'
-                                : 'bg-white border-slate-300 text-slate-500'
+                                ? 'bg-gradient-to-br from-indigo-500 to-violet-600 border-transparent text-white shadow-[0_8px_16px_-6px_rgba(99,102,241,.8)]'
+                                : 'bg-white border-slate-300 text-slate-500 group-hover:border-indigo-300'
                             }`}
                           >
-                            {checked ? '✓' : letter}
+                            {checked ? <Check className="w-4 h-4" strokeWidth={3} /> : letter}
                           </span>
-                          <span className="text-sm sm:text-base">{opt.optionText}</span>
+                          <span className="flex-1 text-sm sm:text-base font-medium">{opt.optionText}</span>
                         </motion.button>
                       );
                     })}
@@ -897,14 +1122,14 @@ export function StudentPortal({
                         return (
                           <motion.button
                             key={choice.key}
-                            whileHover={{ y: -2 }}
+                            whileHover={{ y: -3 }}
                             whileTap={{ scale: 0.98 }}
                             type="button"
                             onClick={() => updateAnswer(currentQ.id, { textAnswer: choice.key })}
-                            className={`p-5 rounded-2xl border text-center font-semibold transition-all ${
+                            className={`p-6 rounded-2xl border text-center text-lg font-extrabold transition-all ${
                               active
-                                ? 'bg-gradient-to-r from-slate-900 to-indigo-950 border-slate-900 text-white shadow-md'
-                                : 'bg-white/75 border-white/90 text-slate-800 hover:border-sky-300 hover:bg-white'
+                                ? 'bg-gradient-to-br from-[#0f1d4a] via-[#1d3a8a] to-[#2d5fd0] border-transparent text-white shadow-[0_20px_40px_-16px_rgba(40,83,190,.85),inset_0_1px_0_rgba(255,255,255,.2)]'
+                                : 'bg-white/80 border-slate-200/80 text-slate-800 hover:border-sky-300 hover:bg-white hover:shadow-[0_14px_28px_-18px_rgba(30,80,200,.5)]'
                             }`}
                           >
                             {choice.label}
@@ -916,7 +1141,7 @@ export function StudentPortal({
 
                   {currentQ.questionType === 'text' && (
                     <div>
-                      <label className="block text-xs font-medium text-slate-600 mb-2">
+                      <label className="block text-xs font-semibold text-slate-600 mb-2">
                         Javobingizni yozing
                       </label>
                       <input
@@ -924,7 +1149,7 @@ export function StudentPortal({
                         value={currentDraft.textAnswer}
                         onChange={(e) => updateAnswer(currentQ.id, { textAnswer: e.target.value })}
                         placeholder="Javob matnini kiriting..."
-                        className="w-full px-4 py-3 text-base bg-white/80 border border-white/90 rounded-2xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white transition-all"
+                        className="w-full px-5 py-4 text-base bg-white/85 border border-slate-200/80 rounded-2xl shadow-[inset_0_1px_2px_rgba(15,23,42,.04)] outline-none transition-all focus:border-sky-400 focus:bg-white focus:ring-4 focus:ring-sky-500/15"
                       />
                     </div>
                   )}
@@ -932,12 +1157,12 @@ export function StudentPortal({
               </motion.div>
             </AnimatePresence>
 
-            <div className="pt-5 border-t border-slate-200/70 flex items-center justify-between gap-3">
+            <div className="relative pt-5 border-t border-slate-200/70 flex items-center justify-between gap-3">
               <button
                 type="button"
                 disabled={currentIdx === 0}
                 onClick={() => setCurrentIdx((i) => Math.max(0, i - 1))}
-                className="px-4 py-2.5 rounded-xl bg-white/75 border border-white/90 text-sm font-medium text-slate-700 hover:bg-white disabled:opacity-40 flex items-center gap-1.5 transition-all whitespace-nowrap"
+                className={`${BTN_GHOST} px-4 py-3 rounded-2xl text-sm font-semibold disabled:opacity-40 disabled:hover:bg-white/80 flex items-center gap-1.5 whitespace-nowrap`}
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>Oldingi savol</span>
@@ -945,61 +1170,89 @@ export function StudentPortal({
 
               {currentIdx < questions.length - 1 ? (
                 <motion.button
+                  whileHover={{ y: -1.5 }}
                   whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={() => setCurrentIdx((i) => Math.min(questions.length - 1, i + 1))}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-slate-900 to-indigo-950 hover:from-slate-800 hover:to-indigo-900 text-white text-sm font-semibold flex items-center gap-1.5 shadow-sm transition-all whitespace-nowrap"
+                  className={`${BTN_PRIMARY} px-5 py-3 rounded-2xl text-sm font-bold flex items-center gap-1.5 whitespace-nowrap`}
                 >
-                  <span>Keyingi savol</span>
-                  <ChevronRight className="w-4 h-4" />
+                  <Shine />
+                  <span className="relative">Keyingi savol</span>
+                  <ChevronRight className="relative w-4 h-4" />
                 </motion.button>
               ) : (
                 <motion.button
+                  whileHover={{ y: -1.5 }}
                   whileTap={{ scale: 0.97 }}
                   type="button"
                   onClick={() => setConfirmFinishOpen(true)}
-                  className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white text-sm font-semibold shadow-md transition-all whitespace-nowrap"
+                  className="relative overflow-hidden px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-sky-500 text-white text-sm font-bold shadow-[0_16px_32px_-12px_rgba(16,185,129,.7),inset_0_1px_0_rgba(255,255,255,.3)] transition-all whitespace-nowrap"
                 >
-                  Testni yakunlash
+                  <Shine />
+                  <span className="relative">Testni yakunlash</span>
                 </motion.button>
               )}
             </div>
           </div>
 
           {/* Question Navigator Sidebar */}
-          <div className="lg:col-span-4 glass-surface-strong rounded-3xl p-6 space-y-5">
-            <div>
-              <h4 className="text-sm font-bold text-slate-900">Savollar xaritasi</h4>
-              <p className="text-xs text-slate-500 mt-1">
-                Javob berilgan: <strong className="text-slate-900 tabular-nums">{answeredCount}</strong> · Javobsiz:{' '}
-                <strong className="text-slate-900 tabular-nums">{unansweredCount}</strong> · Belgilangan:{' '}
-                <strong className="text-amber-700 tabular-nums">{flaggedCount}</strong>
-              </p>
+          <div className={`${CARD} lg:col-span-4 overflow-hidden p-6 space-y-5 lg:sticky lg:top-28`}>
+            <div aria-hidden className="pointer-events-none absolute -left-16 -bottom-16 h-48 w-48 rounded-full bg-violet-300/25 blur-3xl" />
+            <div className="relative flex items-center gap-4">
+              <div className="relative h-16 w-16 shrink-0">
+                <svg viewBox="0 0 36 36" className="h-16 w-16 -rotate-90">
+                  <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="3.5" className="stroke-slate-200/80" />
+                  <motion.circle
+                    cx="18"
+                    cy="18"
+                    r="15.5"
+                    fill="none"
+                    strokeWidth="3.5"
+                    strokeLinecap="round"
+                    className="stroke-indigo-500"
+                    strokeDasharray={97.4}
+                    initial={false}
+                    animate={{ strokeDashoffset: 97.4 - (97.4 * progressPct) / 100 }}
+                    transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+                  />
+                </svg>
+                <span className="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-slate-900 tabular-nums">
+                  {progressPct}%
+                </span>
+              </div>
+              <div>
+                <h4 className="text-sm font-extrabold text-slate-900">Savollar xaritasi</h4>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Javob berilgan: <strong className="text-slate-900 tabular-nums">{answeredCount}</strong> · Javobsiz:{' '}
+                  <strong className="text-slate-900 tabular-nums">{unansweredCount}</strong> · Belgilangan:{' '}
+                  <strong className="text-amber-700 tabular-nums">{flaggedCount}</strong>
+                </p>
+              </div>
             </div>
 
-            <div className="grid grid-cols-5 gap-2">
+            <div className="relative grid grid-cols-5 gap-2">
               {questions.map((q, idx) => {
                 const draft = session.answers[q.id];
                 const answered = isQuestionAnswered(q, draft);
                 const flagged = Boolean(draft?.isFlagged);
                 const isCurrent = idx === currentIdx;
 
-                let btnClass = 'bg-white/75 border-white text-slate-700 hover:border-slate-300';
+                let btnClass = 'bg-white/85 border-slate-200/80 text-slate-700 hover:border-sky-300 hover:bg-white';
                 if (flagged) {
-                  btnClass = 'bg-amber-50/90 border-amber-400 text-amber-900';
+                  btnClass = 'bg-gradient-to-br from-amber-100 to-orange-100 border-amber-400 text-amber-900';
                 } else if (answered) {
-                  btnClass = 'bg-gradient-to-br from-slate-900 to-indigo-950 border-slate-900 text-white';
+                  btnClass = 'bg-gradient-to-br from-[#0f1d4a] to-[#2d5fd0] border-transparent text-white shadow-[0_10px_20px_-10px_rgba(40,83,190,.8)]';
                 }
 
                 return (
                   <motion.button
                     key={q.id}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
+                    whileHover={{ scale: 1.08, y: -1 }}
+                    whileTap={{ scale: 0.94 }}
                     type="button"
                     onClick={() => setCurrentIdx(idx)}
-                    className={`h-10 rounded-xl border text-xs font-semibold tabular-nums transition-all ${btnClass} ${
-                      isCurrent ? 'ring-2 ring-sky-500 ring-offset-2' : ''
+                    className={`h-11 rounded-xl border text-xs font-bold tabular-nums transition-all ${btnClass} ${
+                      isCurrent ? 'ring-2 ring-sky-500 ring-offset-2 ring-offset-white' : ''
                     }`}
                   >
                     {idx + 1}
@@ -1008,17 +1261,17 @@ export function StudentPortal({
               })}
             </div>
 
-            <div className="pt-3 border-t border-slate-200/70 space-y-2 text-xs text-slate-600">
-              <div className="flex items-center gap-2">
-                <span className="w-3.5 h-3.5 rounded bg-slate-900 inline-block" />
+            <div className="relative pt-4 border-t border-slate-200/70 space-y-2.5 text-xs text-slate-600">
+              <div className="flex items-center gap-2.5">
+                <span className="w-4 h-4 rounded-md bg-gradient-to-br from-[#0f1d4a] to-[#2d5fd0] inline-block" />
                 <span>Javob berilgan savol</span>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3.5 h-3.5 rounded bg-amber-100 border border-amber-400 inline-block" />
+              <div className="flex items-center gap-2.5">
+                <span className="w-4 h-4 rounded-md bg-amber-100 border border-amber-400 inline-block" />
                 <span>Belgilab qo‘yilgan savol</span>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="w-3.5 h-3.5 rounded bg-white border border-slate-300 inline-block" />
+              <div className="flex items-center gap-2.5">
+                <span className="w-4 h-4 rounded-md bg-white border border-slate-300 inline-block" />
                 <span>Javobsiz savol</span>
               </div>
             </div>
@@ -1044,23 +1297,38 @@ export function StudentPortal({
   // VIEW 5: STUDENT TESTS LIST VIEW
   // =============================================
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
       {/* Student Profile Strip */}
       <motion.div
-        initial={{ opacity: 0, y: -8 }}
+        initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="glass-surface-strong rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4"
+        transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+        className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0b1536] via-[#14307f] to-[#3b5fe0] p-5 sm:p-7 flex flex-wrap items-center justify-between gap-4 text-white shadow-[0_35px_80px_-35px_rgba(30,60,180,.8)]"
       >
-        <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-900 to-indigo-950 text-white flex items-center justify-center shrink-0 shadow-md">
-            <UserCheck className="w-5 h-5 text-sky-300" />
+        <div aria-hidden className="absolute -right-10 -top-16 h-56 w-56 rounded-full bg-sky-300/30 blur-3xl" />
+        <div aria-hidden className="absolute -bottom-20 left-1/3 h-52 w-52 rounded-full bg-violet-400/30 blur-3xl" />
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-50 [background-image:linear-gradient(to_right,rgba(255,255,255,.07)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,.07)_1px,transparent_1px)] [background-size:38px_38px] [mask-image:linear-gradient(to_right,transparent,black_60%)]"
+        />
+        <div className="relative flex items-center gap-4">
+          <div className="relative">
+            <div className="w-14 h-14 rounded-2xl bg-white/15 border border-white/30 backdrop-blur-xl text-white flex items-center justify-center shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,.3)]">
+              <UserCheck className="w-6 h-6 text-sky-200" />
+            </div>
+            <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full border-2 border-[#14307f] bg-emerald-400">
+              <ShieldCheck className="h-2.5 w-2.5 text-white" />
+            </span>
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">{student.fullName}</h2>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
-              <span>Sinf: {student.className}</span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono text-slate-700">Kod: {student.studentCode}</span>
+            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">{student.fullName}</h2>
+            <div className="flex flex-wrap items-center gap-2 text-xs mt-1.5">
+              <span className="rounded-lg bg-white/15 border border-white/20 px-2.5 py-1 text-sky-100 backdrop-blur-md">
+                Sinf: {student.className}
+              </span>
+              <span className="rounded-lg bg-white/15 border border-white/20 px-2.5 py-1 font-mono text-white backdrop-blur-md">
+                Kod: {student.studentCode}
+              </span>
             </div>
           </div>
         </div>
@@ -1068,7 +1336,7 @@ export function StudentPortal({
         <button
           type="button"
           onClick={onStudentLogout}
-          className="px-4 py-2 rounded-xl bg-white/75 border border-white/90 text-sm font-medium text-slate-700 hover:bg-white flex items-center gap-2 transition-all whitespace-nowrap"
+          className="relative px-4 py-2.5 rounded-2xl bg-white/15 border border-white/30 text-sm font-semibold text-white backdrop-blur-xl hover:bg-white/25 flex items-center gap-2 transition-all whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,.25)]"
         >
           <LogOut className="w-4 h-4" />
           <span>Chiqish</span>
@@ -1076,7 +1344,7 @@ export function StudentPortal({
       </motion.div>
 
       {testsError && (
-        <div className="p-4 rounded-2xl bg-rose-50/90 backdrop-blur-md border border-rose-200 text-sm text-rose-700 flex items-center gap-2">
+        <div className="p-4 rounded-2xl bg-rose-50/95 border border-rose-200 text-sm text-rose-700 flex items-center gap-2.5 shadow-[0_12px_26px_-18px_rgba(244,63,94,.5)]">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           <span>{testsError}</span>
         </div>
@@ -1085,11 +1353,17 @@ export function StudentPortal({
       {testsLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="glass-surface rounded-3xl p-6 space-y-4 animate-pulse">
-              <div className="h-4 bg-slate-200/80 rounded w-1/3" />
-              <div className="h-6 bg-slate-200/80 rounded w-3/4" />
-              <div className="h-4 bg-slate-100 rounded w-1/2" />
-              <div className="h-10 bg-slate-100 rounded-xl w-full mt-4" />
+            <div key={i} className={`${CARD_SOFT} overflow-hidden p-6 space-y-4`}>
+              <motion.span
+                aria-hidden
+                animate={{ x: ['-120%', '260%'] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut', delay: i * 0.15 }}
+                className="pointer-events-none absolute inset-y-0 left-0 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/70 to-transparent"
+              />
+              <div className="h-4 bg-slate-200/80 rounded-full w-1/3" />
+              <div className="h-6 bg-slate-200/80 rounded-full w-3/4" />
+              <div className="h-4 bg-slate-100 rounded-full w-1/2" />
+              <div className="h-11 bg-slate-100 rounded-2xl w-full mt-4" />
             </div>
           ))}
         </div>
@@ -1097,35 +1371,43 @@ export function StudentPortal({
         <motion.div
           initial={{ opacity: 0, scale: 0.97 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="glass-surface-strong rounded-3xl p-12 text-center space-y-3"
+          className={`${CARD} overflow-hidden p-12 sm:p-16 text-center space-y-4`}
         >
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-white/80 border border-white text-slate-500 flex items-center justify-center shadow-xs">
-            <BookOpen className="w-6 h-6" />
-          </div>
-          <h3 className="text-lg font-semibold text-slate-900">
+          <div aria-hidden className="pointer-events-none absolute -top-20 left-1/2 h-52 w-52 -translate-x-1/2 rounded-full bg-sky-300/30 blur-3xl" />
+          <motion.div
+            animate={{ y: [0, -6, 0] }}
+            transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="relative w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-sky-100 to-indigo-100 border border-white text-indigo-600 flex items-center justify-center shadow-[0_18px_36px_-16px_rgba(60,80,220,.5),inset_0_1px_0_rgba(255,255,255,.9)]"
+          >
+            <BookOpen className="w-7 h-7" />
+          </motion.div>
+          <h3 className="relative text-xl font-extrabold tracking-tight text-slate-900">
             Hozircha sizning sinfingiz uchun faol test mavjud emas
           </h3>
-          <p className="text-sm text-slate-500 max-w-md mx-auto">
+          <p className="relative text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
             O‘qituvchingiz testni faollashtirganda bu yerda avtomatik ko‘rinadi.
           </p>
           <button
             type="button"
             onClick={() => fetchTests(false)}
-            className="mt-2 px-4 py-2 rounded-xl bg-white/80 border border-white text-sm font-medium text-slate-700 hover:bg-white transition-all"
+            className={`${BTN_GHOST} relative mt-2 px-5 py-2.5 rounded-2xl text-sm font-semibold`}
           >
             Yangilash
           </button>
         </motion.div>
       ) : (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-base font-semibold text-slate-900">
-              {student.className} sinfi uchun testlar ({tests.length})
+        <div className="space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="text-lg font-extrabold tracking-tight text-slate-900">
+              {student.className} sinfi uchun testlar{' '}
+              <span className="ml-1 rounded-lg bg-indigo-100 px-2 py-0.5 text-sm font-bold text-indigo-700 tabular-nums">
+                {tests.length}
+              </span>
             </h3>
             <button
               type="button"
               onClick={() => fetchTests(false)}
-              className="text-xs font-semibold text-sky-700 hover:text-sky-900"
+              className="rounded-xl border border-sky-200 bg-sky-50/80 px-3.5 py-2 text-xs font-bold text-sky-700 hover:bg-sky-100 hover:text-sky-900 transition-all"
             >
               Ro‘yxatni yangilash
             </button>
@@ -1144,38 +1426,93 @@ export function StudentPortal({
                 ? 'Muddati tugagan'
                 : 'Faol';
 
+              const badgeClass = test.inProgressAttemptId
+                ? 'bg-amber-50 border-amber-200 text-amber-700'
+                : isCompleted
+                ? 'bg-slate-100 border-slate-200 text-slate-600'
+                : test.availability === 'upcoming'
+                ? 'bg-violet-50 border-violet-200 text-violet-700'
+                : test.availability === 'expired'
+                ? 'bg-rose-50 border-rose-200 text-rose-700'
+                : 'bg-emerald-50 border-emerald-200 text-emerald-700';
+              const dotClass = test.inProgressAttemptId
+                ? 'bg-amber-500'
+                : isCompleted
+                ? 'bg-slate-400'
+                : test.availability === 'upcoming'
+                ? 'bg-violet-500'
+                : test.availability === 'expired'
+                ? 'bg-rose-500'
+                : 'bg-emerald-500';
+              const accentClass = test.inProgressAttemptId
+                ? 'from-amber-400 to-orange-500'
+                : isCompleted
+                ? 'from-slate-300 to-slate-400'
+                : test.availability === 'upcoming'
+                ? 'from-violet-400 to-fuchsia-500'
+                : test.availability === 'expired'
+                ? 'from-rose-400 to-red-500'
+                : 'from-sky-400 via-indigo-500 to-violet-500';
+
               return (
                 <motion.div
                   key={test.id}
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.05, duration: 0.28 }}
-                  whileHover={{ y: -4 }}
-                  className="glass-surface-strong rounded-3xl p-6 flex flex-col justify-between gap-5 transition-shadow hover:shadow-xl"
+                  transition={{ delay: idx * 0.06, duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                  whileHover={{ y: -6 }}
+                  className={`${CARD} group overflow-hidden !rounded-[1.75rem] p-6 flex flex-col justify-between gap-6 transition-shadow duration-300 hover:shadow-[0_40px_80px_-34px_rgba(40,70,180,.5),inset_0_1px_0_rgba(255,255,255,.95)]`}
                 >
-                  <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-xs text-slate-500">
-                      <span className="font-semibold text-sky-700">{test.subjectName}</span>
-                      <span>{statusLabel}</span>
+                  <div aria-hidden className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${accentClass}`} />
+                  <div aria-hidden className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full bg-gradient-to-br from-sky-300/30 to-violet-300/30 blur-2xl opacity-60 transition-opacity duration-300 group-hover:opacity-100" />
+
+                  <div className="relative space-y-3">
+                    <div className="flex items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-100 px-2.5 py-1 font-bold text-sky-700">
+                        <BookOpen className="w-3 h-3" />
+                        {test.subjectName}
+                      </span>
+                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-semibold ${badgeClass}`}>
+                        <span className={`h-1.5 w-1.5 rounded-full ${dotClass}`} />
+                        {statusLabel}
+                      </span>
                     </div>
-                    <h4 className="text-lg font-bold text-slate-900 leading-snug">{test.title}</h4>
+                    <h4 className="text-lg font-extrabold tracking-tight text-slate-900 leading-snug">{test.title}</h4>
                     {test.description && (
-                      <p className="text-xs text-slate-500 line-clamp-2">{test.description}</p>
+                      <p className="text-xs text-slate-500 leading-relaxed line-clamp-2">{test.description}</p>
                     )}
-                    <div className="pt-2 space-y-1 text-xs text-slate-600">
-                      <div>O‘qituvchi: {test.teacherName}</div>
-                      <div className="flex items-center gap-2 tabular-nums">
-                        <span>{test.questionCount} ta savol</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{test.durationMinutes} daqiqa</span>
+                    <div className="pt-2 space-y-2.5 text-xs text-slate-600">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-slate-100 text-slate-500">
+                          <User className="w-3 h-3" />
+                        </span>
+                        <span>O‘qituvchi: {test.teacherName}</span>
                       </div>
-                      <div className="tabular-nums text-slate-500">
-                        Urinishlar: {test.completedAttempts} / {test.maxAttempts}
+                      <div className="flex flex-wrap items-center gap-2 tabular-nums">
+                        <span className="rounded-lg border border-slate-200/80 bg-white/80 px-2.5 py-1 font-medium">
+                          {test.questionCount} ta savol
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-lg border border-slate-200/80 bg-white/80 px-2.5 py-1 font-medium">
+                          <Clock className="w-3 h-3 text-slate-400" />
+                          {test.durationMinutes} daqiqa
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-2 tabular-nums text-slate-500">
+                        <span>Urinishlar: {test.completedAttempts} / {test.maxAttempts}</span>
+                        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200/80">
+                          <span
+                            className="block h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-500"
+                            style={{
+                              width: `${Math.min(100, Math.round((test.completedAttempts / Math.max(1, test.maxAttempts)) * 100))}%`,
+                            }}
+                          />
+                        </span>
                       </div>
                     </div>
                   </div>
 
                   <motion.button
+                    whileHover={test.canStart ? { y: -1.5 } : undefined}
                     whileTap={test.canStart ? { scale: 0.98 } : undefined}
                     type="button"
                     disabled={!test.canStart}
@@ -1183,28 +1520,29 @@ export function StudentPortal({
                       setCountdownTest(test);
                       setCountdownVal(3);
                     }}
-                    className={`w-full py-2.5 px-4 rounded-2xl text-sm font-semibold flex items-center justify-center gap-2 transition-all ${
+                    className={`relative overflow-hidden w-full py-3 px-4 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 transition-all ${
                       test.canStart
-                        ? 'bg-gradient-to-r from-slate-900 to-indigo-950 hover:from-slate-800 hover:to-indigo-900 text-white shadow-sm'
+                        ? 'bg-gradient-to-r from-[#0f1d4a] via-[#2346a5] to-[#4b7cf0] text-white shadow-[0_14px_30px_-12px_rgba(40,83,190,.7),inset_0_1px_0_rgba(255,255,255,.25)]'
                         : 'bg-slate-200/70 text-slate-400 cursor-not-allowed'
                     }`}
                   >
+                    {test.canStart && <Shine />}
                     {test.inProgressAttemptId ? (
                       <>
-                        <Play className="w-4 h-4" />
-                        <span>Davom ettirish</span>
+                        <Play className="relative w-4 h-4" />
+                        <span className="relative">Davom ettirish</span>
                       </>
                     ) : isCompleted ? (
-                      <span>Topshirilgan</span>
+                      <span className="relative">Topshirilgan</span>
                     ) : test.canStart ? (
                       <>
-                        <Play className="w-4 h-4" />
-                        <span>Testni boshlash</span>
+                        <Play className="relative w-4 h-4" />
+                        <span className="relative">Testni boshlash</span>
                       </>
                     ) : (
                       <>
-                        <HelpCircle className="w-4 h-4" />
-                        <span>{statusLabel}</span>
+                        <HelpCircle className="relative w-4 h-4" />
+                        <span className="relative">{statusLabel}</span>
                       </>
                     )}
                   </motion.button>
