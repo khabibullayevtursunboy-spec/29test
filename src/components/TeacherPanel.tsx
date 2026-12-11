@@ -363,6 +363,26 @@ export function TeacherPanel({
     loadTests();
   }, [loadMeta, loadDashboard, loadTests]);
 
+  // Set default class/subject when meta loads (fix: avoid always defaulting to 5A)
+  useEffect(() => {
+    if (classes.length === 0) return;
+    setTestClassId((prev) => {
+      if (prev) return prev;
+      const preferredByName =
+        teacherProfile.assignedClasses && teacherProfile.assignedClasses.length > 0
+          ? classes.find((c) => teacherProfile.assignedClasses.includes(c.name))
+          : null;
+      if (preferredByName) return String(preferredByName.id);
+      if (teacherProfile.preferredClassId) return String(teacherProfile.preferredClassId);
+      return String(classes[0]?.id ?? '');
+    });
+    setTestSubjectId((prev) => {
+      if (prev) return prev;
+      if (teacherProfile.preferredSubjectId) return String(teacherProfile.preferredSubjectId);
+      return String(subjects[0]?.id ?? '');
+    });
+  }, [classes, subjects, teacherProfile.preferredClassId, teacherProfile.preferredSubjectId, teacherProfile.assignedClasses]);
+
   useEffect(() => {
     if (activeTab === 'dashboard') {
       loadDashboard();
@@ -400,13 +420,18 @@ export function TeacherPanel({
         ? String(subjects[0].id)
         : ''
     );
-    setTestClassId(
-      user.preferredClassId
-        ? String(user.preferredClassId)
-        : classes[0]
-        ? String(classes[0].id)
-        : ''
-    );
+    // Muammo: avval har doim classes[0] (masalan 5A) tanlanar edi.
+    // Endi o'qituvchiga biriktirilgan sinflardan birinchisini tanlaymiz.
+    const preferredByName =
+      user.assignedClasses && user.assignedClasses.length > 0
+        ? classes.find((c) => user.assignedClasses.includes(c.name))
+        : null;
+    const fallbackClassId = preferredByName
+      ? String(preferredByName.id)
+      : user.preferredClassId
+      ? String(user.preferredClassId)
+      : '';
+    setTestClassId(fallbackClassId);
     setTestDesc('');
     setTestDuration(30);
     setTestMaxAttempts(1);

@@ -92,6 +92,8 @@ export function StudentPortal({
   const [studentCode, setStudentCode] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState('');
+  const [loginLockUntil, setLoginLockUntil] = useState<number | null>(null);
+  const [loginLockNow, setLoginLockNow] = useState(() => Date.now());
   const [imgFailed, setImgFailed] = useState(false);
 
   // Tests list state
@@ -99,6 +101,12 @@ export function StudentPortal({
   const [testsLoading, setTestsLoading] = useState(false);
   const [testsError, setTestsError] = useState('');
   const autoEnteredRef = useRef(false);
+
+  useEffect(() => {
+    if (!loginLockUntil) return;
+    const interval = setInterval(() => setLoginLockNow(Date.now()), 250);
+    return () => clearInterval(interval);
+  }, [loginLockUntil]);
 
   // Countdown before test start
   const [countdownTest, setCountdownTest] = useState<StudentTestCard | null>(null);
@@ -151,6 +159,10 @@ export function StudentPortal({
 
   const startTestNow = useCallback(async (testId: number) => {
     setTestsError('');
+    if (loginLockUntil && loginLockUntil > Date.now()) {
+      setTestsError(`Login vaqtincha yopilgan. Qolgan: ${formatTimer(Math.ceil((loginLockUntil - Date.now()) / 1000))}`);
+      return;
+    }
     try {
       const res = await apiRequest<{
         attemptId: number;
@@ -186,7 +198,7 @@ export function StudentPortal({
       setCountdownTest(null);
       setTestsError(err?.message || 'Testni boshlashning iloji bo‘lmadi.');
     }
-  }, []);
+  }, [loginLockUntil]);
 
   // Start 3-2-1 countdown animation effect
   useEffect(() => {
@@ -217,10 +229,19 @@ export function StudentPortal({
           }
         );
         const lockedUntil = result.loginLockedUntil ? new Date(result.loginLockedUntil) : null;
-        const lockMessage = `Test yakunlandi. Login ${result.loginLockMinutes ?? 25} daqiqaga yopilgan.${lockedUntil ? ` ${lockedUntil.toLocaleTimeString('uz-UZ', { hour: '2-digit', minute: '2-digit' })} da qayta urining.` : ''}`;
+        const lockMinutes = result.loginLockMinutes ?? 25;
+        const retryAt = lockedUntil?.toLocaleTimeString('uz-UZ', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          timeZone: 'Asia/Tashkent',
+        });
+        const lockMessage = `Test yakunlandi. Login ${lockMinutes} daqiqaga yopilgan.${retryAt ? ` Qayta ochilish: ${retryAt}.` : ''}`;
         setTimeout(() => {
           setSubmittingState('done');
           setLoginError(lockMessage);
+          setLoginLockUntil(lockedUntil?.getTime() ?? (lockMinutes > 0 ? Date.now() + lockMinutes * 60 * 1000 : null));
+          setLoginLockNow(Date.now());
         }, 700);
       } catch (err: any) {
         setSubmittingState('idle');
@@ -291,6 +312,10 @@ export function StudentPortal({
 
   const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (loginLockUntil && loginLockUntil > Date.now()) {
+      setLoginError(`Login vaqtincha yopilgan. Qolgan: ${formatTimer(Math.ceil((loginLockUntil - Date.now()) / 1000))}`);
+      return;
+    }
     setLoginError('');
     if (!classId) {
       setLoginError('Iltimos, sinfingizni tanlang.');
@@ -311,6 +336,9 @@ export function StudentPortal({
       onStudentLogin(data.user);
     } catch (err: any) {
       setLoginError(err?.message || 'Kirishda xatolik yuz berdi.');
+      const retryAfterSeconds = Number(err?.data?.retryAfterSeconds || 0);
+      setLoginLockUntil(retryAfterSeconds > 0 ? Date.now() + retryAfterSeconds * 1000 : null);
+      setLoginLockNow(Date.now());
     } finally {
       setLoginLoading(false);
     }
@@ -366,6 +394,8 @@ export function StudentPortal({
     const secs = totalSec % 60;
     return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   };
+
+  const loginLockRemaining = loginLockUntil ? Math.max(0, Math.ceil((loginLockUntil - loginLockNow) / 1000)) : 0;
 
   // =============================================
   // VIEW 1: STUDENT LOGIN SPLIT VIEW
@@ -538,7 +568,10 @@ export function StudentPortal({
                   className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-rose-50/95 border border-rose-200 text-sm text-rose-700 shadow-[0_10px_24px_-16px_rgba(244,63,94,.5)]"
                 >
                   <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-                  <span>{loginError}</span>
+                  <span>
+                    {loginError}
+                    {loginLockUntil && loginLockRemaining > 0 ? ` Qolgan: ${formatTimer(loginLockRemaining)}` : loginLockUntil && loginLockRemaining <= 0 ? ' Qayta ochildi.' : ''}
+                  </span>
                 </motion.div>
               )}
 
