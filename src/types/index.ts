@@ -96,10 +96,12 @@ export interface TeacherQuestionDraft {
   questionText: string;
   points: number;
   correctTextAnswer: string;
+  hasDualVariant?: boolean;
   options: Array<{
     id?: number;
     optionText: string;
     isCorrect: boolean;
+    variantGroup?: number;
   }>;
 }
 

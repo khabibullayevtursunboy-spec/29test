@@ -43,18 +43,19 @@ import { ResultsAnalytics } from './ResultsAnalytics';
 
 type TeacherTab = 'dashboard' | 'create' | 'tests' | 'results' | 'statistics' | 'violations' | 'profile';
 
-const emptyQuestion = (): TeacherQuestionDraft => ({
-  questionType: 'single_choice',
-  questionText: '',
-  points: 1,
-  correctTextAnswer: '',
-  options: [
-    { optionText: '', isCorrect: true },
-    { optionText: '', isCorrect: false },
-    { optionText: '', isCorrect: false },
-    { optionText: '', isCorrect: false },
-  ],
-});
+  const emptyQuestion = (): TeacherQuestionDraft => ({
+    questionType: 'single_choice',
+    questionText: '',
+    points: 1,
+    correctTextAnswer: '',
+    hasDualVariant: false,
+    options: [
+      { optionText: '', isCorrect: true, variantGroup: 1 },
+      { optionText: '', isCorrect: false, variantGroup: 1 },
+      { optionText: '', isCorrect: false, variantGroup: 2 },
+      { optionText: '', isCorrect: false, variantGroup: 2 },
+    ],
+  });
 
 export function TeacherPanel({
   user,
@@ -462,20 +463,25 @@ export function TeacherPanel({
       setTestStatus(
         data.test.status === 'active' || data.test.status === 'scheduled' ? data.test.status : 'draft'
       );
-      setQuestions(
-        data.questions.length > 0
-          ? data.questions.map((q) => ({
-              ...q,
-              options:
-                q.options && q.options.length > 0
-                  ? q.options
-                  : [
-                      { optionText: '', isCorrect: true },
-                      { optionText: '', isCorrect: false },
-                    ],
-            }))
-          : [emptyQuestion()]
-      );
+            setQuestions(
+              data.questions.length > 0
+                ? data.questions.map((q) => ({
+                    ...q,
+                    hasDualVariant: !!(q as TeacherQuestionDraft).hasDualVariant,
+                    options:
+                      q.options && q.options.length > 0
+                        ? q.options.map((o: { optionText: string; isCorrect: boolean; variantGroup?: number }) => ({
+                            optionText: o.optionText,
+                            isCorrect: o.isCorrect,
+                            variantGroup: o.variantGroup ?? 1,
+                          }))
+                        : [
+                            { optionText: '', isCorrect: true, variantGroup: 1 },
+                            { optionText: '', isCorrect: false, variantGroup: 2 },
+                          ],
+                  }))
+                : [emptyQuestion()]
+            );
       setActiveTab('create');
     } catch (err: any) {
       setSaveMessage({ type: 'err', text: err?.message || 'Testni yuklab bo‘lmadi.' });
@@ -1025,7 +1031,8 @@ export function TeacherPanel({
                         Avval <span className="font-semibold text-white">Word faylni tanlash</span> bilan .docx faylni tanlang. Keyin <span className="font-semibold text-amber-200">KHUNCHA AI</span> tugmasini bosing — hujjat brauzerda o‘qiladi, internet orqali AI ishlatilmaydi.
                       </p>
                     </div>
-                    <div className="grid w-full gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto] lg:w-auto lg:min-w-[520px]">
+                    <div className="grid w-full gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-stretch lg:min-w-[520px]">
+                    <div className="flex min-w-0 flex-col gap-2">
                       <input
                         ref={wordInputRef}
                         type="file"
@@ -1041,65 +1048,96 @@ export function TeacherPanel({
                           }
                         }}
                       />
-                      <button
-                        type="button"
-                        onClick={() => wordInputRef.current?.click()}
-                        className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-sm font-semibold text-white transition hover:bg-white/15"
-                      >
-                        <FileUp className="h-4 w-4" />
-                        {wordFile ? wordFile.name : 'Word faylni tanlash'}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={!wordFile || wordImportLoading}
-                        onClick={async () => {
-                          if (!wordFile || wordImportLoading) return;
-                          if (/\.doc$/i.test(wordFile.name) && !/\.docx$/i.test(wordFile.name)) {
-                            setWordImportError('Eski .doc formati qo‘llab-quvvatlanmaydi. Faylni .docx sifatida saqlang.');
-                            return;
-                          }
-                          setWordImportLoading(true);
-                          setWordImportError(null);
-                          setWordImportWarnings([]);
-                          try {
-                            const parsed = await parseDocxFileToDrafts(wordFile);
-                            const normalized = normalizeDraftQuestionsFromImport(parsed.questions || []);
-                            const bad = normalized.filter(
-                              (q) =>
-                                (q.questionType === 'single_choice' || q.questionType === 'multiple_choice') &&
-                                (!q.options || q.options.length < 2)
-                            );
-                            if (bad.length > 0) {
-                              setQuestions(normalized);
-                              setWordImportWarnings([
-                                ...parsed.warnings,
-                                'Ayrim savollarda variantlar topilmadi yoki kam. Ularni qo‘lda tekshirib to‘ldiring.',
-                              ]);
-                              setSaveMessage({ type: 'err', text: 'Ba’zi savollarni tekshiring: variantlar yetarli emas.' });
-                            } else {
-                              setQuestions(normalized);
-                              if (!testTitle.trim() && parsed.title) setTestTitle(parsed.title);
-                              setWordImportWarnings(parsed.warnings || []);
-                              setSaveMessage({
-                                type: 'ok',
-                                text: `${normalized.length} ta savol (KHUNCHA AI, mahalliy) qo‘shildi. Tekshirib saqlang.`,
-                              });
-                            }
-                          } catch (e) {
-                            setWordImportError(e instanceof Error ? e.message : 'Word faylni o‘qishda xatolik. .docx formatini sinab ko‘ring.');
-                          } finally {
-                            setWordImportLoading(false);
-                          }
-                        }}
-                        className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-amber-300 px-4 py-3 text-sm font-extrabold text-slate-900 shadow-lg transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        {wordImportLoading ? (
-                          <><span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-900/30 border-t-slate-900" /> O‘qilmoqda...</>
-                        ) : (
-                          <><Sparkles className="h-4 w-4" /> KHUNCHA AI</>
-                        )}
-                      </button>
+                      {wordFile ? (
+                        <div className="flex min-h-[4.5rem] items-center gap-3 rounded-xl border border-white/30 bg-white/15 px-4 py-3 shadow-inner backdrop-blur-sm">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-amber-300/90 text-slate-900">
+                            <FileText className="h-5 w-5" aria-hidden />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[10px] font-semibold uppercase tracking-wider text-blue-100/80">Tanlangan fayl (chapda ko‘rinadi)</p>
+                            <p className="truncate text-sm font-semibold text-white" title={wordFile.name}>
+                              {wordFile.name}
+                            </p>
+                            <p className="text-[11px] text-blue-100/70">
+                              {(wordFile.size / 1024).toFixed(1)} KB
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setWordFile(null);
+                              setWordImportError(null);
+                              setWordImportWarnings([]);
+                              if (wordInputRef.current) wordInputRef.current.value = '';
+                            }}
+                            className="shrink-0 rounded-lg p-2 text-blue-100/90 transition hover:bg-white/15 hover:text-white"
+                            aria-label="Faylni olib tashlash"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => wordInputRef.current?.click()}
+                          className="flex min-h-[4.5rem] items-center justify-center gap-2 rounded-xl border border-dashed border-white/40 bg-white/5 px-4 py-3 text-sm font-semibold text-blue-50 transition hover:border-white/60 hover:bg-white/10"
+                        >
+                          <FileUp className="h-5 w-5 shrink-0" />
+                          Word faylni tanlash (.doc / .docx)
+                        </button>
+                      )}
                     </div>
+                    <button
+                      type="button"
+                      disabled={!wordFile || wordImportLoading}
+                      onClick={async () => {
+                        if (!wordFile || wordImportLoading) return;
+                        if (/\.doc$/i.test(wordFile.name) && !/\.docx$/i.test(wordFile.name)) {
+                          setWordImportError('Eski .doc formati qo‘llab-quvvatlanmaydi. Faylni .docx sifatida saqlang.');
+                          return;
+                        }
+                        setWordImportLoading(true);
+                        setWordImportError(null);
+                        setWordImportWarnings([]);
+                        try {
+                          const parsed = await parseDocxFileToDrafts(wordFile);
+                          const normalized = normalizeDraftQuestionsFromImport(parsed.questions || []);
+                          const bad = normalized.filter(
+                            (q) =>
+                              (q.questionType === 'single_choice' || q.questionType === 'multiple_choice') &&
+                              (!q.options || q.options.length < 2)
+                          );
+                          if (bad.length > 0) {
+                            setQuestions(normalized);
+                            setWordImportWarnings([
+                              ...parsed.warnings,
+                              'Ayrim savollarda variantlar topilmadi yoki kam. Ularni qo‘lda tekshirib to‘ldiring.',
+                            ]);
+                            setSaveMessage({ type: 'err', text: 'Ba’zi savollarni tekshiring: variantlar yetarli emas.' });
+                          } else {
+                            setQuestions(normalized);
+                            if (!testTitle.trim() && parsed.title) setTestTitle(parsed.title);
+                            setWordImportWarnings(parsed.warnings || []);
+                            setSaveMessage({
+                              type: 'ok',
+                              text: `${normalized.length} ta savol (KHUNCHA AI, mahalliy) qo‘shildi. Tekshirib saqlang.`,
+                            });
+                          }
+                        } catch (e) {
+                          setWordImportError(e instanceof Error ? e.message : 'Word faylni o‘qishda xatolik. .docx formatini sinab ko‘ring.');
+                        } finally {
+                          setWordImportLoading(false);
+                        }
+                      }}
+                      className="flex min-h-[4.5rem] items-center justify-center gap-2 rounded-xl bg-amber-300 px-5 py-3 text-sm font-extrabold text-slate-900 shadow-lg transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-50 lg:min-w-[200px]"
+                    >
+                      {wordImportLoading ? (
+                        <><span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-900/30 border-t-slate-900" /> O‘qilmoqda...</>
+                      ) : (
+                        <><Sparkles className="h-4 w-4" /> KHUNCHA AI</>
+                      )}
+                    </button>
+                  </div>
                   </div>
                   <div className="relative mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-blue-100/75">
                     <span>.doc / .docx</span><span>•</span><span>15 MB gacha</span><span>•</span><span>Eski .doc bo‘lsa .docx qilib saqlang</span><span>•</span><span>Avval tekshiring, keyin saqlang</span>
