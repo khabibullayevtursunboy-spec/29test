@@ -46,6 +46,7 @@ type TeacherTab = 'dashboard' | 'create' | 'tests' | 'results' | 'statistics' | 
   const emptyQuestion = (): TeacherQuestionDraft => ({
     questionType: 'single_choice',
     questionText: '',
+    image: '',
     points: 1,
     correctTextAnswer: '',
     hasDualVariant: false,
@@ -467,6 +468,7 @@ export function TeacherPanel({
               data.questions.length > 0
                 ? data.questions.map((q) => ({
                     ...q,
+                    image: (q as TeacherQuestionDraft).image || '',
                     hasDualVariant: !!(q as TeacherQuestionDraft).hasDualVariant,
                     options:
                       q.options && q.options.length > 0
@@ -492,7 +494,7 @@ export function TeacherPanel({
   const normalizeDraftQuestionsFromImport = useCallback((drafts: TeacherQuestionDraft[]): TeacherQuestionDraft[] => {
     return drafts.map((q) => {
       const qt = q.questionType;
-      if (qt !== 'single_choice' && qt !== 'multiple_choice') return q;
+      if (qt !== 'single_choice' && qt !== 'multiple_choice') return { ...q, image: q.image || '' };
       const rawOpts = (q.options || []).map((o) => (typeof o.optionText === 'string' ? o.optionText : String(o.optionText ?? '')));
       let texts = normalizeOptionStrings(rawOpts);
       const looksMerged = rawOpts.some((t) => /[A-Za-zА-Яа-яЁё0-9]\s*[).:]/.test(t) || /\n/.test(t) || /[–—•●]/.test(t));
@@ -1092,8 +1094,10 @@ export function TeacherPanel({
                       disabled={!wordFile || wordImportLoading}
                       onClick={async () => {
                         if (!wordFile || wordImportLoading) return;
-                        if (/\.doc$/i.test(wordFile.name) && !/\.docx$/i.test(wordFile.name)) {
-                          setWordImportError('Eski .doc formati qo‘llab-quvvatlanmaydi. Faylni .docx sifatida saqlang.');
+                        const isOldDoc = /\.doc$/i.test(wordFile.name) && !/\.docx$/i.test(wordFile.name);
+                        if (isOldDoc) {
+                          // .doc brauzerda o'qilmaydi; backend importga yuboramiz
+                          await handleWordImport(false);
                           return;
                         }
                         setWordImportLoading(true);
@@ -1111,20 +1115,20 @@ export function TeacherPanel({
                             setQuestions(normalized);
                             setWordImportWarnings([
                               ...parsed.warnings,
-                              'Ayrim savollarda variantlar topilmadi yoki kam. Ularni qo‘lda tekshirib to‘ldiring.',
+                              'Ayrim savollarda variantlar topilmadi yoki kam. Ularni qo?lda tekshirib to?ldiring.',
                             ]);
-                            setSaveMessage({ type: 'err', text: 'Ba’zi savollarni tekshiring: variantlar yetarli emas.' });
+                            setSaveMessage({ type: 'err', text: 'Ba?zi savollarni tekshiring: variantlar yetarli emas.' });
                           } else {
                             setQuestions(normalized);
                             if (!testTitle.trim() && parsed.title) setTestTitle(parsed.title);
                             setWordImportWarnings(parsed.warnings || []);
                             setSaveMessage({
                               type: 'ok',
-                              text: `${normalized.length} ta savol (KHUNCHA AI, mahalliy) qo‘shildi. Tekshirib saqlang.`,
+                              text: `${normalized.length} ta savol (mahalliy) qo?shildi. Tekshirib saqlang.`,
                             });
                           }
                         } catch (e) {
-                          setWordImportError(e instanceof Error ? e.message : 'Word faylni o‘qishda xatolik. .docx formatini sinab ko‘ring.');
+                          setWordImportError(e instanceof Error ? e.message : 'Word faylni o?qishda xatolik. .docx formatini sinab ko?ring.');
                         } finally {
                           setWordImportLoading(false);
                         }
@@ -1369,6 +1373,40 @@ export function TeacherPanel({
                       placeholder="Savol matnini kiriting..."
                       className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                     />
+
+                    <div className="space-y-2">
+                      <label className="block text-xs font-medium text-slate-600">Savol rasmi (ixtiyoriy)</label>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            if (file.size > 2 * 1024 * 1024) { alert('Rasm hajmi 2MB dan oshmasin.'); e.target.value=''; return; }
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                              const data = String(reader.result || '');
+                              setQuestions((prev) => prev.map((item, idx) => idx === qIdx ? { ...item, image: data } : item));
+                            };
+                            reader.readAsDataURL(file);
+                          }}
+                          className="text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-sky-700 hover:file:bg-sky-100"
+                        />
+                        {q.image ? (
+                          <button
+                            type="button"
+                            onClick={() => setQuestions((prev) => prev.map((item, idx) => idx === qIdx ? { ...item, image: '' } : item))}
+                            className="text-xs font-medium text-rose-600 hover:text-rose-700"
+                          >
+                            Rasmni olib tashlash
+                          </button>
+                        ) : null}
+                      </div>
+                      {q.image ? (
+                        <img src={q.image} alt="Savol rasmi" className="max-h-56 rounded-xl border border-slate-200 bg-white object-contain" />
+                      ) : null}
+                    </div>
 
                     {(q.questionType === 'single_choice' || q.questionType === 'multiple_choice') && (
                       <div className="space-y-2.5">

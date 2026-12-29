@@ -76,6 +76,7 @@ export interface StudentQuestion {
   orderIndex: number;
   questionType: QuestionType;
   questionText: string;
+  image?: string | null;
   points: number;
   options: Array<{
     id: number;
@@ -94,6 +95,7 @@ export interface TeacherQuestionDraft {
   id?: number;
   questionType: QuestionType;
   questionText: string;
+  image?: string;
   points: number;
   correctTextAnswer: string;
   hasDualVariant?: boolean;

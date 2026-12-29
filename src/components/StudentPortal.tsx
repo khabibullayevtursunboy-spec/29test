@@ -1069,6 +1069,11 @@ export function StudentPortal({
                 <h3 className="text-lg sm:text-[1.4rem] font-bold text-slate-900 leading-relaxed whitespace-pre-wrap tracking-tight">
                   {currentQ.questionText}
                 </h3>
+                {currentQ.image ? (
+                  <div className="mt-5">
+                    <img src={currentQ.image} alt="Savol rasmi" className="max-h-80 w-auto max-w-full rounded-2xl border border-slate-200 bg-white object-contain shadow-sm" />
+                  </div>
+                ) : null}
 
                 <div className="mt-7 space-y-3">
                   {currentQ.questionType === 'single_choice' &&
