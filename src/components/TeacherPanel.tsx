@@ -23,7 +23,7 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { apiRequest } from '../lib/api';
+import { apiRequest, resolveUrl } from '../lib/api';
 import { exportResultsToExcel, exportResultsToWord, formatDateTimeUz, formatDurationUz } from '../lib/exportUtils';
 import { normalizeImportedQuestionOptions, normalizeOptionStrings } from '../lib/parseOptions';
 import type {
@@ -505,12 +505,19 @@ export function TeacherPanel({
       if (texts.length === 0) return q;
       const prevCorrectIdx = (q.options || []).findIndex((o) => o.isCorrect);
       const pickIdx = prevCorrectIdx >= 0 && prevCorrectIdx < texts.length ? prevCorrectIdx : 0;
+      const correctLabels = new Set(
+        (q.options || []).filter((o) => o.isCorrect).map((o) => String((o as any).label || '').toUpperCase())
+      );
       return {
         ...q,
-        options: texts.map((txt, i) => ({
-          optionText: txt,
-          isCorrect: qt === 'single_choice' ? i === pickIdx : false,
-        })),
+        options: texts.map((txt, i) => {
+          const m = txt.match(/^\s*([A-Fa-f])\s*[\)\.]\s*/);
+          const label = m ? m[1].toUpperCase() : '';
+          const isCorrect = qt === 'single_choice'
+            ? i === pickIdx
+            : (correctLabels.size > 0 ? (label ? correctLabels.has(label) : i === pickIdx) : i === 0);
+          return { optionText: txt, isCorrect };
+        }),
       };
     });
   }, []);
@@ -535,8 +542,9 @@ export function TeacherPanel({
 
       let result = started;
       if (started.jobId) {
-        const statusPath = started.statusUrl || `/api/teacher/import-word/${started.jobId}`;
-        while (true) {
+        const rawStatus = started.statusUrl || `/api/teacher/import-word/${started.jobId}`;
+        const statusPath = rawStatus.startsWith('/api/') ? rawStatus : `/api/teacher/import-word/${started.jobId}`;
+        for (let attempt = 0; attempt < 90; attempt++) {
           const job = await apiRequest<{
             status: 'processing' | 'ready' | 'error';
             title?: string;
@@ -557,6 +565,7 @@ export function TeacherPanel({
           }
           await new Promise((resolve) => setTimeout(resolve, 2000));
         }
+        throw new Error('Word fayl tahlili vaqti tugadi. Qayta urinib ko`ring.');
       }
 
       const normalized = normalizeDraftQuestionsFromImport(result.questions || []);
@@ -1419,7 +1428,7 @@ export function TeacherPanel({
                         ) : null}
                       </div>
                       {q.image ? (
-                        <img src={q.image} alt="Savol rasmi" className="max-h-56 rounded-xl border border-slate-200 bg-white object-contain" />
+                        <img src={resolveUrl(q.image)} alt="Savol rasmi" className="max-h-56 rounded-xl border border-slate-200 bg-white object-contain" />
                       ) : null}
                     </div>
 

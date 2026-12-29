@@ -21,7 +21,7 @@ import {
   User,
   UserCheck,
 } from 'lucide-react';
-import { apiRequest, setAuthToken } from '../lib/api';
+import { apiRequest, resolveUrl, setAuthToken } from '../lib/api';
 import type {
   SchoolClass,
   StudentAnswerDraft,
@@ -154,6 +154,10 @@ export function StudentPortal({
       setSession(null);
       setSubmittingState('idle');
       setTerminatedReason('');
+      setLoginError('');
+      setLoginLockUntil(null);
+      setCountdownTest(null);
+      setCurrentIdx(0);
     }
   }, [student, fetchTests]);
 
@@ -344,6 +348,30 @@ export function StudentPortal({
     }
   };
 
+  const answerSaveSeq = useRef(0);
+  const answerTimers = useRef<Record<number, ReturnType<typeof setTimeout>>>({});
+
+  const persistAnswer = useCallback(async (attemptId: number, questionId: number, next: StudentAnswerDraft, seq: number) => {
+    try {
+      await apiRequest(`/api/student/attempts/${attemptId}/answer`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          questionId,
+          selectedOptionIds: next.selectedOptionIds,
+          textAnswer: next.textAnswer,
+          isFlagged: next.isFlagged,
+        }),
+      });
+    } catch (err: any) {
+      if (seq !== answerSaveSeq.current) return;
+      if (err?.status === 409 || err?.data?.timedOut || err?.data?.error?.includes('vaqt')) {
+        submitAttempt(true);
+      } else {
+        setTestsError(err?.message || 'Javob saqlanmadi, qayta urinilmoqda...');
+      }
+    }
+  }, [submitAttempt]);
+
   const updateAnswer = async (questionId: number, patch: Partial<StudentAnswerDraft>) => {
     if (!session || submittingState !== 'idle') return;
     const prev = session.answers[questionId] || {
@@ -354,30 +382,19 @@ export function StudentPortal({
     const next: StudentAnswerDraft = { ...prev, ...patch };
     setSession((s) =>
       s
-        ? {
-            ...s,
-            answers: {
-              ...s.answers,
-              [questionId]: next,
-            },
-          }
+        ? { ...s, answers: { ...s.answers, [questionId]: next } }
         : null
     );
 
-    try {
-      await apiRequest(`/api/student/attempts/${session.attemptId}/answer`, {
-        method: 'PUT',
-        body: JSON.stringify({
-          questionId,
-          selectedOptionIds: next.selectedOptionIds,
-          textAnswer: next.textAnswer,
-          isFlagged: next.isFlagged,
-        }),
-      });
-    } catch (err: any) {
-      if (err?.data?.timedOut) {
-        submitAttempt(true);
-      }
+    const attemptId = session.attemptId;
+    const seq = ++answerSaveSeq.current;
+    // Debounce text typing; send option/flag changes immediately and in order
+    const debounce = patch.textAnswer !== undefined && patch.selectedOptionIds === undefined && patch.isFlagged === undefined;
+    if (answerTimers.current[questionId]) clearTimeout(answerTimers.current[questionId]);
+    if (debounce) {
+      answerTimers.current[questionId] = setTimeout(() => persistAnswer(attemptId, questionId, next, seq), 500);
+    } else {
+      await persistAnswer(attemptId, questionId, next, seq);
     }
   };
 
@@ -386,7 +403,7 @@ export function StudentPortal({
     if (q.questionType === 'single_choice' || q.questionType === 'multiple_choice') {
       return draft.selectedOptionIds.length > 0;
     }
-    return draft.textAnswer.trim().length > 0;
+    return String(draft.textAnswer || '').trim().length > 0;
   };
 
   // Yashirin tezkor tugma: Ctrl+Alt+T (yoki Alt+Shift+T) - joriy savolning to'g'ri javobini belgilash
@@ -410,7 +427,7 @@ export function StudentPortal({
       }
       if (q.questionType === 'true_false') {
         const v = (q.correctTextAnswer || '').trim().toLowerCase();
-        const ans = v === 'ha' || v === 'true' || v === '1' || v === 'togri' || v === 'to?g?ri' ? 'ha' : (v === 'yoq' || v === "yo'q" || v === 'false' || v === '0' ? 'yoq' : '');
+        const ans = v === 'ha' || v === 'true' || v === '1' || v === 'togri' || v === 'to\u2018g\u2018ri' || v === 'to\u2019g\u2019ri' ? 'ha' : (v === 'yoq' || v === "yo'q" || v === 'false' || v === '0' ? 'yoq' : '');
         if (ans) updateAnswer(q.id, { textAnswer: ans });
         return;
       }
@@ -971,7 +988,14 @@ export function StudentPortal({
   // =============================================
   if (session) {
     const questions = session.questions;
-    const currentQ = questions[currentIdx];
+    if (!questions.length) {
+      return (
+        <div className="max-w-xl mx-auto px-4 py-16 text-center text-sm text-slate-600">
+          Test savollari topilmadi.
+        </div>
+      );
+    }
+    const currentQ = questions[currentIdx] || questions[0];
     const currentDraft = session.answers[currentQ.id] || {
       selectedOptionIds: [],
       textAnswer: '',
@@ -1105,7 +1129,7 @@ export function StudentPortal({
                 </h3>
                 {currentQ.image ? (
                   <div className="mt-5">
-                    <img src={currentQ.image} alt="Savol rasmi" className="max-h-80 w-auto max-w-full rounded-2xl border border-slate-200 bg-white object-contain shadow-sm" />
+                    <img src={resolveUrl(currentQ.image)} alt="Savol rasmi" className="max-h-80 w-auto max-w-full rounded-2xl border border-slate-200 bg-white object-contain shadow-sm" />
                   </div>
                 ) : null}
 

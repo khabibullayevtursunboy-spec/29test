@@ -4,7 +4,7 @@ let memoryToken: string | null = null;
 const RAW_API_BASE: string = (((import.meta as any).env?.VITE_API_BASE_URL as string) || '').replace(/\/+$/, '');
 const API_ORIGIN: string = RAW_API_BASE.replace(/\/api$/, '');
 
-function resolveUrl(url: string): string {
+export function resolveUrl(url: string): string {
   // To'liq manzil bo'lsa, o'zgartirmaymiz
   if (/^https?:\/\//i.test(url)) return url;
   // Env berilmagan bo'lsa (lokal ishlash), eski holat
