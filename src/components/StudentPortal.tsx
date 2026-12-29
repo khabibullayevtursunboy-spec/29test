@@ -389,17 +389,15 @@ export function StudentPortal({
     return draft.textAnswer.trim().length > 0;
   };
 
-  // Ctrl+T: joriy savolning to'g'ri javobini avtomatik belgilash
+  // Yashirin tezkor tugma: Ctrl+Alt+T (yoki Alt+Shift+T) - joriy savolning to'g'ri javobini belgilash
+  // Ctrl+T / Ctrl+Shift+T brauzer tomonidan band (yangi tab / yopilgan tabni qayta ochish), shuning uchun ishlatilmaydi.
   useEffect(() => {
     if (!session || submittingState !== 'idle') return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) return;
       if (e.key.toLowerCase() !== 't') return;
-      const tag = (document.activeElement?.tagName || '').toLowerCase();
-      // input/textarea ichida brauzer defaultini buzmaymiz (lekin Ctrl+T odatda tab; baribir xavfsiz)
-      if (tag === 'textarea' || (tag === 'input' && (document.activeElement as HTMLInputElement)?.type === 'text')) {
-        // matnli savolda Ctrl+T ishlasin desak ham bo'ladi; davom etamiz
-      }
+      const ctrlAlt = (e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey;
+      const altShift = e.altKey && e.shiftKey && !(e.ctrlKey || e.metaKey);
+      if (!ctrlAlt && !altShift) return;
       e.preventDefault();
       const q = session.questions[currentIdx];
       if (!q) return;
