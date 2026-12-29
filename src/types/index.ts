@@ -78,6 +78,8 @@ export interface StudentQuestion {
   questionText: string;
   image?: string | null;
   points: number;
+  correctOptionIds?: number[];
+  correctTextAnswer?: string;
   options: Array<{
     id: number;
     optionText: string;
@@ -99,6 +101,10 @@ export interface TeacherQuestionDraft {
   points: number;
   correctTextAnswer: string;
   hasDualVariant?: boolean;
+  needsReview?: boolean;
+  reviewReasons?: string[];
+  correctAnswer?: string | null;
+  number?: number;
   options: Array<{
     id?: number;
     optionText: string;

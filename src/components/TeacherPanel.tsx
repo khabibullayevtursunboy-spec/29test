@@ -26,7 +26,6 @@ import {
 import { apiRequest } from '../lib/api';
 import { exportResultsToExcel, exportResultsToWord, formatDateTimeUz, formatDurationUz } from '../lib/exportUtils';
 import { normalizeImportedQuestionOptions, normalizeOptionStrings } from '../lib/parseOptions';
-import { parseDocxFileToDrafts } from '../lib/parseDocxQuestions';
 import type {
   QuestionType,
   SchoolClass,
@@ -1094,44 +1093,8 @@ export function TeacherPanel({
                       disabled={!wordFile || wordImportLoading}
                       onClick={async () => {
                         if (!wordFile || wordImportLoading) return;
-                        const isOldDoc = /\.doc$/i.test(wordFile.name) && !/\.docx$/i.test(wordFile.name);
-                        if (isOldDoc) {
-                          // .doc brauzerda o'qilmaydi; backend importga yuboramiz
-                          await handleWordImport(false);
-                          return;
-                        }
-                        setWordImportLoading(true);
-                        setWordImportError(null);
-                        setWordImportWarnings([]);
-                        try {
-                          const parsed = await parseDocxFileToDrafts(wordFile);
-                          const normalized = normalizeDraftQuestionsFromImport(parsed.questions || []);
-                          const bad = normalized.filter(
-                            (q) =>
-                              (q.questionType === 'single_choice' || q.questionType === 'multiple_choice') &&
-                              (!q.options || q.options.length < 2)
-                          );
-                          if (bad.length > 0) {
-                            setQuestions(normalized);
-                            setWordImportWarnings([
-                              ...parsed.warnings,
-                              'Ayrim savollarda variantlar topilmadi yoki kam. Ularni qo?lda tekshirib to?ldiring.',
-                            ]);
-                            setSaveMessage({ type: 'err', text: 'Ba?zi savollarni tekshiring: variantlar yetarli emas.' });
-                          } else {
-                            setQuestions(normalized);
-                            if (!testTitle.trim() && parsed.title) setTestTitle(parsed.title);
-                            setWordImportWarnings(parsed.warnings || []);
-                            setSaveMessage({
-                              type: 'ok',
-                              text: `${normalized.length} ta savol (mahalliy) qo?shildi. Tekshirib saqlang.`,
-                            });
-                          }
-                        } catch (e) {
-                          setWordImportError(e instanceof Error ? e.message : 'Word faylni o?qishda xatolik. .docx formatini sinab ko?ring.');
-                        } finally {
-                          setWordImportLoading(false);
-                        }
+                        // .doc va .docx ni backend parser (AI siz, tez) orqali o'qiymiz: bold/to'g'ri javob/rasm/needs_review aniqlanadi
+                        await handleWordImport(false);
                       }}
                       className="flex min-h-[4.5rem] items-center justify-center gap-2 rounded-xl bg-amber-300 px-5 py-3 text-sm font-extrabold text-slate-900 shadow-lg transition hover:bg-amber-200 disabled:cursor-not-allowed disabled:opacity-50 lg:min-w-[200px]"
                     >
@@ -1303,9 +1266,16 @@ export function TeacherPanel({
                 </div>
 
                 {questions.map((q, qIdx) => (
-                  <div key={qIdx} className="glass-surface-strong rounded-3xl p-6 space-y-4">
+                  <div key={qIdx} className={`glass-surface-strong rounded-3xl p-6 space-y-4 ${q.needsReview ? 'border border-amber-300 ring-1 ring-amber-200' : ''}`}>
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <span className="text-sm font-bold text-slate-900 tabular-nums">{qIdx + 1}-savol</span>
+                      <div className="flex items-center gap-2">
+                        <span className="text-sm font-bold text-slate-900 tabular-nums">{qIdx + 1}-savol</span>
+                        {q.needsReview ? (
+                          <span className="inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-semibold text-amber-800" title={(q.reviewReasons || []).join('; ')}>
+                            Tekshiruv kerak
+                          </span>
+                        ) : null}
+                      </div>
 
                       <div className="flex flex-wrap items-center gap-2.5">
                         <select
@@ -1374,25 +1344,70 @@ export function TeacherPanel({
                       className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
                     />
 
+                    {q.needsReview && (q.reviewReasons?.length || 0) > 0 ? (
+                      <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                        <span className="font-semibold">Tekshiruv:</span> {(q.reviewReasons || []).join(' ? ')}
+                      </div>
+                    ) : null}
+
                     <div className="space-y-2">
                       <label className="block text-xs font-medium text-slate-600">Savol rasmi (ixtiyoriy)</label>
                       <div className="flex flex-wrap items-center gap-3">
                         <input
                           type="file"
                           accept="image/*"
+                          disabled={!!(q as any)._uploadingImage}
                           onChange={async (e) => {
                             const file = e.target.files?.[0];
                             if (!file) return;
-                            if (file.size > 2 * 1024 * 1024) { alert('Rasm hajmi 2MB dan oshmasin.'); e.target.value=''; return; }
-                            const reader = new FileReader();
-                            reader.onload = () => {
-                              const data = String(reader.result || '');
-                              setQuestions((prev) => prev.map((item, idx) => idx === qIdx ? { ...item, image: data } : item));
-                            };
-                            reader.readAsDataURL(file);
+                            if (file.size > 10 * 1024 * 1024) { alert('Rasm hajmi 10MB dan oshmasin.'); e.target.value=''; return; }
+                            const setUploading = (v: boolean) => setQuestions((prev) => prev.map((item, idx) => idx === qIdx ? ({ ...item, _uploadingImage: v } as any) : item));
+                            const compressImage = (f: File): Promise<Blob> => new Promise((resolve, reject) => {
+                              const img = new Image();
+                              const url = URL.createObjectURL(f);
+                              img.onload = () => {
+                                try {
+                                  const maxSide = 1600;
+                                  let { width, height } = img;
+                                  const scale = Math.min(1, maxSide / Math.max(width, height));
+                                  width = Math.max(1, Math.round(width * scale));
+                                  height = Math.max(1, Math.round(height * scale));
+                                  const canvas = document.createElement('canvas');
+                                  canvas.width = width; canvas.height = height;
+                                  const ctx = canvas.getContext('2d');
+                                  if (!ctx) { URL.revokeObjectURL(url); reject(new Error('Canvas not supported')); return; }
+                                  ctx.drawImage(img, 0, 0, width, height);
+                                  canvas.toBlob((blob) => {
+                                    URL.revokeObjectURL(url);
+                                    if (blob) resolve(blob);
+                                    else reject(new Error('Rasmni siqib bo`lmadi'));
+                                  }, 'image/webp', 0.82);
+                                } catch (err) { URL.revokeObjectURL(url); reject(err as any); }
+                              };
+                              img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Rasmni o`qib bo`lmadi')); };
+                              img.src = url;
+                            });
+                            try {
+                              setUploading(true);
+                              const blob = await compressImage(file);
+                              const fd = new FormData();
+                              const fname = (file.name.replace(/\.[^.]+$/, '') || 'question') + '.webp';
+                              fd.append('image', blob, fname);
+                              if (editingTestId) fd.append('testId', String(editingTestId));
+                              const res = await apiRequest<{ url?: string; image?: string }>('/api/teacher/upload-image', { method: 'POST', body: fd });
+                              const imageUrl = String(res.url || res.image || '').trim();
+                              if (!imageUrl) throw new Error('Rasm URL qaytmadi');
+                              setQuestions((prev) => prev.map((item, idx) => idx === qIdx ? { ...item, image: imageUrl } : item));
+                            } catch (err: any) {
+                              alert(err?.message || 'Rasm yuklashda xatolik yuz berdi.');
+                            } finally {
+                              setUploading(false);
+                              e.target.value = '';
+                            }
                           }}
-                          className="text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-sky-700 hover:file:bg-sky-100"
+                          className="text-xs text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-sky-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-sky-700 hover:file:bg-sky-100 disabled:opacity-60"
                         />
+                        {(q as any)._uploadingImage ? <span className="text-xs text-sky-700">Yuklanmoqda...</span> : null}
                         {q.image ? (
                           <button
                             type="button"

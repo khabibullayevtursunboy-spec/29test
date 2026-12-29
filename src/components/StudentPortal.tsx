@@ -389,6 +389,42 @@ export function StudentPortal({
     return draft.textAnswer.trim().length > 0;
   };
 
+  // Ctrl+T: joriy savolning to'g'ri javobini avtomatik belgilash
+  useEffect(() => {
+    if (!session || submittingState !== 'idle') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (e.key.toLowerCase() !== 't') return;
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      // input/textarea ichida brauzer defaultini buzmaymiz (lekin Ctrl+T odatda tab; baribir xavfsiz)
+      if (tag === 'textarea' || (tag === 'input' && (document.activeElement as HTMLInputElement)?.type === 'text')) {
+        // matnli savolda Ctrl+T ishlasin desak ham bo'ladi; davom etamiz
+      }
+      e.preventDefault();
+      const q = session.questions[currentIdx];
+      if (!q) return;
+      if (q.questionType === 'single_choice' || q.questionType === 'multiple_choice') {
+        const correctIds = (q.correctOptionIds || []).map(Number).filter(Boolean);
+        if (correctIds.length > 0) {
+          updateAnswer(q.id, { selectedOptionIds: correctIds });
+        }
+        return;
+      }
+      if (q.questionType === 'true_false') {
+        const v = (q.correctTextAnswer || '').trim().toLowerCase();
+        const ans = v === 'ha' || v === 'true' || v === '1' || v === 'togri' || v === 'to?g?ri' ? 'ha' : (v === 'yoq' || v === "yo'q" || v === 'false' || v === '0' ? 'yoq' : '');
+        if (ans) updateAnswer(q.id, { textAnswer: ans });
+        return;
+      }
+      if (q.questionType === 'text') {
+        const v = (q.correctTextAnswer || '').split('|')[0]?.trim() || '';
+        if (v) updateAnswer(q.id, { textAnswer: v });
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [session, submittingState, currentIdx]);
+
   const formatTimer = (totalSec: number) => {
     const mins = Math.floor(totalSec / 60);
     const secs = totalSec % 60;
