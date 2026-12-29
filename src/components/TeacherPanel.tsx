@@ -116,6 +116,12 @@ export function TeacherPanel({
   const [wordImportError, setWordImportError] = useState<string | null>(null);
   const [wordImportWarnings, setWordImportWarnings] = useState<string[]>([]);
   const wordInputRef = useRef<HTMLInputElement | null>(null);
+  const [wordPreviewHtml, setWordPreviewHtml] = useState<string>('');
+  const [wordPreviewText, setWordPreviewText] = useState<string>('');
+  const [wordPreviewLoading, setWordPreviewLoading] = useState(false);
+  const [wordPreviewError, setWordPreviewError] = useState<string | null>(null);
+  const [wordPreviewOpen, setWordPreviewOpen] = useState(false);
+  const [wordPreviewCopied, setWordPreviewCopied] = useState(false);
 
   // Results
   const [results, setResults] = useState<TestResultRow[]>([]);
@@ -520,6 +526,29 @@ export function TeacherPanel({
         }),
       };
     });
+  }, []);
+
+  const loadWordPreview = useCallback(async (file: File) => {
+    setWordPreviewLoading(true);
+    setWordPreviewError(null);
+    setWordPreviewHtml('');
+    setWordPreviewText('');
+    setWordPreviewOpen(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await apiRequest<{ html?: string; text?: string; imageCount?: number }>(
+        '/api/teacher/preview-word',
+        { method: 'POST', body: formData }
+      );
+      setWordPreviewHtml(res.html || '');
+      setWordPreviewText(res.text || '');
+      if (!res.html && !res.text) setWordPreviewError('Hujjatdan matn topilmadi.');
+    } catch (e: any) {
+      setWordPreviewError(e?.message || 'Word faylni ko`rsatib bo`lmadi.');
+    } finally {
+      setWordPreviewLoading(false);
+    }
   }, []);
 
   const handleWordImport = async (isRetry = false) => {
@@ -1036,10 +1065,9 @@ export function TeacherPanel({
                         <Sparkles className="h-3.5 w-3.5" />
                         Word dan test
                       </span>
-                      <h3 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">Faylni tanlang, KHUNCHA AI bilan yuklang</h3>
+                      <h3 className="mt-3 text-xl font-bold tracking-tight sm:text-2xl">Word faylni tanlang: chapda ko?ring, o?ngga joylashtiring</h3>
                       <p className="mt-2 max-w-xl text-sm leading-relaxed text-blue-100/90">
-                        Avval <span className="font-semibold text-white">Word faylni tanlash</span> bilan .docx faylni tanlang. Keyin <span className="font-semibold text-amber-200">KHUNCHA AI</span> tugmasini bosing — hujjat brauzerda o‘qiladi, internet orqali AI ishlatilmaydi.
-                      </p>
+                        Faylni tanlaganingizda mazmuni <span className="font-semibold text-white">chap tomonda</span> formatlangan ko'rinishda chiqadi ? matnni nusxalab <span className="font-semibold text-white">o'ng tomondagi</span> savol maydonlariga joylashtiring. Yoki <span className="font-semibold text-amber-200">KHUNCHA AI</span> bilan avtomatik savollarga ajrating.</p>
                     </div>
                     <div className="grid w-full gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-stretch lg:min-w-[520px]">
                     <div className="flex min-w-0 flex-col gap-2">
@@ -1048,14 +1076,15 @@ export function TeacherPanel({
                         type="file"
                         accept=".doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                         className="hidden"
-                        onChange={(event) => {
+                                                onChange={(event) => {
                           const file = event.target.files?.[0] || null;
                           setWordFile(file);
                           setWordImportError(null);
                           setWordImportWarnings([]);
-                          if (file && /\.doc$/i.test(file.name) && !/\.docx$/i.test(file.name)) {
-                            setWordImportWarnings(['Eski .doc formati brauzerda o‘qilmaydi. Iltimos faylni Word’da .docx qilib saqlang va qayta tanlang.']);
-                          }
+                          setWordPreviewHtml('');
+                          setWordPreviewText('');
+                          setWordPreviewError(null);
+                          if (file) loadWordPreview(file);
                         }}
                       />
                       {wordFile ? (
@@ -1078,6 +1107,10 @@ export function TeacherPanel({
                               setWordFile(null);
                               setWordImportError(null);
                               setWordImportWarnings([]);
+                              setWordPreviewHtml('');
+                              setWordPreviewText('');
+                              setWordPreviewError(null);
+                              setWordPreviewOpen(false);
                               if (wordInputRef.current) wordInputRef.current.value = '';
                             }}
                             className="shrink-0 rounded-lg p-2 text-blue-100/90 transition hover:bg-white/15 hover:text-white"
@@ -1115,6 +1148,19 @@ export function TeacherPanel({
                     </button>
                   </div>
                   </div>
+                  {wordFile && !wordPreviewOpen ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (wordPreviewHtml || wordPreviewText) setWordPreviewOpen(true);
+                        else loadWordPreview(wordFile);
+                      }}
+                      className="relative mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-blue-50 hover:bg-white/20"
+                    >
+                      <FileText className="h-3.5 w-3.5" />
+                      Hujjatni chapda ko?rsatish
+                    </button>
+                  ) : null}
                   <div className="relative mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-blue-100/75">
                     <span>.doc / .docx</span><span>•</span><span>15 MB gacha</span><span>•</span><span>Eski .doc bo‘lsa .docx qilib saqlang</span><span>•</span><span>Avval tekshiring, keyin saqlang</span>
                   </div>
@@ -1130,7 +1176,59 @@ export function TeacherPanel({
                 </section>
               )}
 
-{/* Test Metadata Card */}
+{/* Word split-view + test builder */}
+              <div className={wordPreviewOpen ? 'grid grid-cols-1 lg:grid-cols-2 gap-6 items-start' : ''}>
+                {wordPreviewOpen ? (
+                  <section className="glass-surface-strong rounded-[1.65rem] border border-slate-200/90 overflow-hidden lg:sticky lg:top-4 shadow-[0_22px_55px_-35px_rgba(25,45,100,.3)]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-slate-200/70 bg-white/80">
+                      <div className="min-w-0">
+                        <p className="text-xs font-bold text-slate-900 truncate">Word hujjati (chap)</p>
+                        <p className="text-[11px] text-slate-500 truncate">{wordFile?.name || 'Fayl tanlanmagan'}</p>
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={!wordPreviewText && !wordPreviewHtml}
+                          onClick={async () => {
+                            try {
+                              await navigator.clipboard.writeText(wordPreviewText);
+                              setWordPreviewCopied(true);
+                              setTimeout(() => setWordPreviewCopied(false), 1800);
+                            } catch {
+                              /* ignore */
+                            }
+                          }}
+                          className="px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 text-[11px] font-semibold disabled:opacity-50"
+                        >
+                          {wordPreviewCopied ? 'Nusxalandi' : 'Hammasini nusxalash'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setWordPreviewOpen(false)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                          aria-label="Hujjatni yashirish"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+                    <div
+                      className="max-h-[75vh] overflow-y-auto px-5 py-4 text-sm text-slate-800 leading-relaxed word-preview select-text [&_table]:w-full [&_table]:border-collapse [&_td]:border [&_td]:border-slate-300 [&_td]:px-2 [&_td]:py-1 [&_p]:mb-2 [&_strong]:font-bold [&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-lg [&_img]:my-2"
+                      dangerouslySetInnerHTML={{ __html: wordPreviewHtml }}
+                    />
+                    {wordPreviewLoading ? (
+                      <p className="px-5 py-4 text-xs text-slate-500">Hujjat yuklanmoqda...</p>
+                    ) : null}
+                    {wordPreviewError ? (
+                      <p className="px-5 py-3 text-xs text-rose-700 bg-rose-50 border-t border-rose-200">{wordPreviewError}</p>
+                    ) : null}
+                    <p className="px-5 py-2.5 text-[11px] text-slate-500 border-t border-slate-200/70 bg-white/60">
+                      Matnni tanlab nusxalang (Ctrl+C) va o?ng tomondagi savol maydonlariga joylashtiring (Ctrl+V).
+                    </p>
+                  </section>
+                ) : null}
+                <div className="space-y-6 min-w-0">
+              {/* Test Metadata Card */}
               <div className="glass-surface-strong rounded-[1.65rem] p-6 space-y-5 border border-white/90 shadow-[0_22px_55px_-35px_rgba(25,45,100,.3)]">
                 <h3 className="text-base font-semibold text-slate-900">Asosiy ma’lumotlar</h3>
 
@@ -1600,6 +1698,8 @@ export function TeacherPanel({
                   >
                     {saveLoading ? 'Saqlanmoqda...' : 'Saqlash va faollashtirish'}
                   </button>
+                </div>
+                </div>
                 </div>
               </div>
             </motion.div>
