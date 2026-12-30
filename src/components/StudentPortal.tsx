@@ -14,6 +14,7 @@ import {
   GraduationCap,
   HelpCircle,
   KeyRound,
+  ClipboardList,
   Newspaper,
   LogOut,
   Play,
@@ -22,6 +23,7 @@ import {
   Sparkles,
   User,
   UserCheck,
+  X,
 } from 'lucide-react';
 import { apiRequest, resolveUrl, setAuthToken } from '../lib/api';
 import type {
@@ -106,7 +108,6 @@ export function StudentPortal({
   const [tests, setTests] = useState<StudentTestCard[]>([]);
   const [testsLoading, setTestsLoading] = useState(false);
   const [testsError, setTestsError] = useState('');
-  const autoEnteredRef = useRef(false);
 
   useEffect(() => {
     if (!loginLockUntil) return;
@@ -126,25 +127,18 @@ export function StudentPortal({
   const [submittingState, setSubmittingState] = useState<'idle' | 'saving' | 'done' | 'terminated'>('idle');
   const [terminatedReason, setTerminatedReason] = useState('');
   const [rewardResult, setRewardResult] = useState<{ grade: string; percentage: number } | null>(null);
+  const [changePwdOpen, setChangePwdOpen] = useState(false);
 
   const testStartedAtRef = useRef(0);
   const terminatedTriggeredRef = useRef(false);
   const autoSubmitTriggeredRef = useRef(false);
 
-  const fetchTests = useCallback(async (allowAutoEnter: boolean) => {
+  const fetchTests = useCallback(async () => {
     setTestsLoading(true);
     setTestsError('');
     try {
       const res = await apiRequest<{ tests: StudentTestCard[] }>('/api/student/tests');
       setTests(res.tests);
-      if (allowAutoEnter && !autoEnteredRef.current) {
-        const eligible = res.tests.filter((t) => t.canStart);
-        if (res.tests.length === 1 && eligible.length === 1) {
-          autoEnteredRef.current = true;
-          setCountdownTest(eligible[0]);
-          setCountdownVal(3);
-        }
-      }
     } catch (err: any) {
       setTestsError(err?.message || 'Testlarni yuklashda xatolik yuz berdi.');
     } finally {
@@ -154,8 +148,7 @@ export function StudentPortal({
 
   useEffect(() => {
     if (student) {
-      autoEnteredRef.current = false;
-      fetchTests(true);
+      fetchTests();
     } else {
       setTests([]);
       setSession(null);
@@ -745,7 +738,7 @@ export function StudentPortal({
                 setSession(null);
                 setSubmittingState('idle');
                 setTerminatedReason('');
-                fetchTests(false);
+                fetchTests();
               }}
               className={`${BTN_PRIMARY} px-7 py-3.5 rounded-2xl text-sm font-bold`}
             >
@@ -1335,6 +1328,33 @@ export function StudentPortal({
   // =============================================
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-7">
+      {/* STUDENT Menu Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-2.5 rounded-2xl border border-white/85 bg-white/65 backdrop-blur-2xl px-4 py-2.5 shadow-[0_12px_30px_-18px_rgba(30,50,130,.4)]">
+          <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#0f1d4a] via-[#2346a5] to-[#4b7cf0] text-white flex items-center justify-center text-[11px] font-extrabold tracking-wider shadow-sm">ST</span>
+          <div>
+            <p className="text-sm font-extrabold tracking-tight text-slate-900">STUDENT menyusi</p>
+            <p className="text-[11px] text-slate-500">Mening testlarim</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setChangePwdOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/90 bg-white/70 hover:bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm"
+          >
+            <KeyRound className="w-3.5 h-3.5 text-sky-600" /> Parol almashtirish
+          </button>
+          <button
+            type="button"
+            onClick={fetchTests}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/90 bg-white/70 hover:bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm"
+          >
+            <ClipboardList className="w-3.5 h-3.5 text-indigo-600" /> Yangilash
+          </button>
+        </div>
+      </div>
+
       {/* Student Profile Strip */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
@@ -1426,7 +1446,7 @@ export function StudentPortal({
           </p>
           <button
             type="button"
-            onClick={() => fetchTests(false)}
+            onClick={() => fetchTests()}
             className={`${BTN_GHOST} relative mt-2 px-5 py-2.5 rounded-2xl text-sm font-semibold`}
           >
             Yangilash
@@ -1443,7 +1463,7 @@ export function StudentPortal({
             </h3>
             <button
               type="button"
-              onClick={() => fetchTests(false)}
+              onClick={() => fetchTests()}
               className="rounded-xl border border-sky-200 bg-sky-50/80 px-3.5 py-2 text-xs font-bold text-sky-700 hover:bg-sky-100 hover:text-sky-900 transition-all"
             >
               Ro‘yxatni yangilash
@@ -1589,6 +1609,36 @@ export function StudentPortal({
           </div>
         </div>
       )}
+
+      <AnimatePresence>
+        {changePwdOpen ? (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-md p-4"
+            onClick={() => setChangePwdOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 14 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 14 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-[2rem] border border-white/80 bg-white shadow-[0_40px_100px_-30px_rgba(20,40,120,.6)] p-6 sm:p-8"
+            >
+              <button
+                type="button"
+                onClick={() => setChangePwdOpen(false)}
+                className="absolute right-4 top-4 rounded-xl p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50"
+                aria-label="Yopish"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <StudentAuth classes={classes} onSuccess={() => setChangePwdOpen(false)} embedded mode="change" />
+            </motion.div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

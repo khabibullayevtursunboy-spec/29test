@@ -18,6 +18,7 @@ interface Props {
   classes: SchoolClass[];
   onSuccess: (user: StudentUser) => void;
   embedded?: boolean;
+  mode?: Mode;
 }
 
 type Mode = 'login' | 'register' | 'change';
@@ -60,8 +61,8 @@ function PasswordInput({
   );
 }
 
-export function StudentAuth({ classes, onSuccess, embedded = false }: Props) {
-  const [mode, setMode] = useState<Mode>('login');
+export function StudentAuth({ classes, onSuccess, embedded = false, mode: initialMode = 'login' }: Props) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
