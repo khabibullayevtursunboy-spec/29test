@@ -181,3 +181,19 @@ export interface ViolationLogRow {
   teacher_name?: string;
   is_terminated?: number;
 }
+
+export interface PostItem {
+  id: number;
+  title: string;
+  body: string;
+  kind: 'text' | 'image' | 'video' | 'file';
+  media_url: string;
+  media_name: string;
+  pinned: boolean;
+  authorName: string;
+  created_at: string;
+  updated_at: string;
+  reactions: Record<string, number>;
+  myReactions: string[];
+  totalReactions: number;
+}

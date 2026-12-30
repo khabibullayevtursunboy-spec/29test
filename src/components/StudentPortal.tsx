@@ -14,6 +14,7 @@ import {
   GraduationCap,
   HelpCircle,
   KeyRound,
+  Newspaper,
   LogOut,
   Play,
   ShieldAlert,
@@ -80,12 +81,14 @@ export function StudentPortal({
   student,
   onStudentLogin,
   onStudentLogout,
+  onOpenPosts,
 }: {
   classes: SchoolClass[];
   schoolName: string;
   student: StudentUser | null;
   onStudentLogin: (s: StudentUser) => void;
   onStudentLogout: () => void;
+  onOpenPosts: () => void;
 }) {
   // Login state
   const [firstName, setFirstName] = useState('');
@@ -735,6 +738,34 @@ export function StudentPortal({
             </form>
           </motion.div>
         </div>
+
+        {/* Easy no-login entry to Khabibullayev posts */}
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.18 }}
+          className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/85 bg-gradient-to-r from-[#0f1d4a] via-[#2346a5] to-[#6a5cff] p-5 sm:p-6 text-white shadow-[0_30px_70px_-35px_rgba(30,60,180,.7)] flex flex-wrap items-center justify-between gap-4"
+        >
+          <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
+          <div className="relative flex items-center gap-4 min-w-0">
+            <span className="w-12 h-12 shrink-0 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center backdrop-blur-xl">
+              <Newspaper className="w-6 h-6 text-amber-300" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-200">Kirish talab etilmaydi</p>
+              <h3 className="text-lg sm:text-xl font-extrabold tracking-tight">Xabibullayev postlari</h3>
+              <p className="text-xs text-blue-100/85 mt-0.5">Yangiliklar, materiallar, video va fayllar ? barcha o?quvchilar uchun ochiq</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={onOpenPosts}
+            className="relative shrink-0 px-5 py-3 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 text-sm font-extrabold shadow-lg flex items-center gap-2 transition-all"
+          >
+            <span>Postlarni ko?rish</span>
+            <ArrowRight className="w-4 h-4" />
+          </button>
+        </motion.div>
 
         {/* Clean 3-column academic glass feature strip */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

@@ -15,6 +15,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Newspaper,
   Plus,
   Settings,
   ShieldCheck,
@@ -28,6 +29,7 @@ import type { SchoolClass, SubjectItem, TestRecord, TestResultRow, ViolationLogR
 import { ClassBarChart } from './Charts';
 import { ConfirmModal } from './Modals';
 import { LoadingScreen } from './LoadingScreen';
+import { AdminPosts } from './AdminPosts';
 
 type AdminTab =
   | 'dashboard'
@@ -37,7 +39,8 @@ type AdminTab =
   | 'classes'
   | 'subjects'
   | 'students'
-  | 'activity';
+  | 'activity'
+  | 'posts';
 
 interface AdminTeacherRow {
   id: number;
@@ -398,6 +401,7 @@ export function AdminPanel({
     { id: 'classes', label: 'Sinflar', icon: Layers },
     { id: 'subjects', label: 'Fanlar', icon: BookOpen },
     { id: 'students', label: 'O‘quvchilar', icon: Users },
+    { id: 'posts', label: 'Xabibullayev postlari', icon: Newspaper },
     { id: 'activity', label: 'Tizim va sozlamalar', icon: Activity },
   ];
 
@@ -506,6 +510,9 @@ export function AdminPanel({
           {/* ===================================== */}
           {/* ADMIN DASHBOARD */}
           {/* ===================================== */}
+          {activeTab === 'posts' && (
+            <AdminPosts />
+          )}
           {activeTab === 'dashboard' && (
             <motion.div
               key="adm-dash"

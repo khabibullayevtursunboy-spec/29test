@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Download, GraduationCap } from 'lucide-react';
+import { Download, GraduationCap, Newspaper } from 'lucide-react';
 import { apiRequest, setAuthToken } from './lib/api';
 import type { AdminUser, SchoolClass, SessionUser, StudentUser, SubjectItem, TeacherUser } from './types';
 import { AdminLoginModal, RoleChoiceModal, TeacherLoginModal } from './components/Modals';
@@ -8,6 +8,7 @@ import { StudentPortal } from './components/StudentPortal';
 import { TeacherPanel } from './components/TeacherPanel';
 import { AdminPanel } from './components/AdminPanel';
 import { LoadingScreen } from './components/LoadingScreen';
+import { PostsBoard } from './components/PostsBoard';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -26,6 +27,7 @@ export default function App() {
   const [adminLoginOpen, setAdminLoginOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [appInstalled, setAppInstalled] = useState(false);
+  const [postsOpen, setPostsOpen] = useState(false);
   const [installMessage, setInstallMessage] = useState('');
 
   // Secret 4-click counter on the final letter "y" of "Made in Tursunboy"
@@ -159,6 +161,17 @@ export default function App() {
         <div className="flex items-center gap-3 shrink-0">
           <motion.button
             type="button"
+            onClick={() => setPostsOpen(true)}
+            whileHover={{ y: -2, scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            className="px-3.5 py-2 rounded-xl bg-white/80 border border-white/90 text-slate-800 text-xs font-bold shadow-[0_8px_20px_-14px_rgba(15,23,42,.4)] hover:bg-white flex items-center gap-2"
+          >
+            <Newspaper className="w-3.5 h-3.5 text-indigo-600" />
+            <span className="hidden sm:inline">Xabibullayev postlari</span>
+            <span className="sm:hidden">Postlar</span>
+          </motion.button>
+          <motion.button
+            type="button"
             onClick={handleInstallApp}
             whileHover={{ y: -2, scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
@@ -194,6 +207,8 @@ export default function App() {
       <div className="flex-1">
         {bootLoading ? (
           <LoadingScreen label="Platformani yuklash" />
+        ) : postsOpen ? (
+          <PostsBoard onBack={() => setPostsOpen(false)} schoolName={schoolName} />
         ) : (
           <AnimatePresence mode="wait">
             {sessionUser?.role === 'teacher' ? (
@@ -238,6 +253,7 @@ export default function App() {
                   student={sessionUser?.role === 'student' ? sessionUser : null}
                   onStudentLogin={(st: StudentUser) => setSessionUser(st)}
                   onStudentLogout={handleLogout}
+                  onOpenPosts={() => setPostsOpen(true)}
                 />
               </motion.div>
             )}
