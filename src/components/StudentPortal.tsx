@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Clock,
   Flag,
+  Gamepad2,
   GraduationCap,
   HelpCircle,
   KeyRound,
@@ -30,6 +31,7 @@ import type {
   StudentUser,
 } from '../types';
 import { ConfirmModal } from './Modals';
+import { RewardGame } from './RewardGame';
 
 interface ActiveTestSession {
   attemptId: number;
@@ -119,6 +121,7 @@ export function StudentPortal({
   const [confirmFinishOpen, setConfirmFinishOpen] = useState(false);
   const [submittingState, setSubmittingState] = useState<'idle' | 'saving' | 'done' | 'terminated'>('idle');
   const [terminatedReason, setTerminatedReason] = useState('');
+  const [rewardResult, setRewardResult] = useState<{ grade: string; percentage: number } | null>(null);
 
   const testStartedAtRef = useRef(0);
   const terminatedTriggeredRef = useRef(false);
@@ -225,13 +228,23 @@ export function StudentPortal({
       setConfirmFinishOpen(false);
       setSubmittingState('saving');
       try {
-        const result = await apiRequest<{ success: boolean; message: string; loginLockMinutes?: number; loginLockedUntil?: string }>(
+        const result = await apiRequest<{
+          success: boolean;
+          message: string;
+          loginLockMinutes?: number;
+          loginLockedUntil?: string;
+          result?: { grade?: string; percentage?: number };
+        }>(
           `/api/student/attempts/${session.attemptId}/submit`,
           {
             method: 'POST',
             body: JSON.stringify({ timedOut }),
           }
         );
+        setRewardResult({
+          grade: String(result.result?.grade ?? '5'),
+          percentage: Number(result.result?.percentage ?? 100),
+        });
         const lockedUntil = result.loginLockedUntil ? new Date(result.loginLockedUntil) : null;
         const lockMinutes = result.loginLockMinutes ?? 25;
         const retryAt = lockedUntil?.toLocaleTimeString('uz-UZ', {
@@ -241,8 +254,11 @@ export function StudentPortal({
           timeZone: 'Asia/Tashkent',
         });
         const lockMessage = `Test yakunlandi. Login ${lockMinutes} daqiqaga yopilgan.${retryAt ? ` Qayta ochilish: ${retryAt}.` : ''}`;
+        const g = String(result.result?.grade ?? '5');
+        const pct = Number(result.result?.percentage ?? 100);
         setTimeout(() => {
           setSubmittingState('done');
+          setRewardResult({ grade: g, percentage: pct });
           setLoginError(lockMessage);
           setLoginLockUntil(lockedUntil?.getTime() ?? (lockMinutes > 0 ? Date.now() + lockMinutes * 60 * 1000 : null));
           setLoginLockNow(Date.now());
@@ -904,7 +920,17 @@ export function StudentPortal({
                   Barcha javoblaringiz tizimga xavfsiz tarzda yuborildi. Natijalar o‘qituvchi tomonidan ko‘rib chiqiladi.
                 </p>
               </div>
-              <div className="relative pt-2">
+              <div className="relative pt-2 flex flex-wrap items-center justify-center gap-3">
+                <motion.button
+                  whileHover={{ y: -2 }}
+                  whileTap={{ scale: 0.97 }}
+                  type="button"
+                  onClick={() => setRewardResult(rewardResult || { grade: '5', percentage: 100 })}
+                  className="px-7 py-3.5 rounded-2xl text-sm font-bold bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-slate-900 shadow-[0_14px_30px_-12px_rgba(251,146,60,.7)] flex items-center gap-2"
+                >
+                  <Gamepad2 className="w-4 h-4" />
+                  <span>O?yin bilan nishonlash</span>
+                </motion.button>
                 <motion.button
                   whileHover={{ y: -2 }}
                   whileTap={{ scale: 0.97 }}
@@ -923,6 +949,13 @@ export function StudentPortal({
             </div>
           )}
         </motion.div>
+        {rewardResult ? (
+          <RewardGame
+            grade={rewardResult.grade}
+            percentage={rewardResult.percentage}
+            onClose={() => setRewardResult(null)}
+          />
+        ) : null}
       </div>
     );
   }
