@@ -497,34 +497,23 @@ export function TeacherPanel({
 
 
   const normalizeDraftQuestionsFromImport = useCallback((drafts: TeacherQuestionDraft[]): TeacherQuestionDraft[] => {
-    return drafts.map((q) => {
+    // Backend parser allaqachon savol/variant/to'g'ri javobni ajratib bergan.
+    // Variant matnini qayta bo'lib buzmaymiz (masalan "10:30", "2.5" saqlanadi),
+    // faqat boshidagi "A)" kabi belgilarni tozalaymiz va isCorrect ni saqlaymiz.
+    return (drafts || []).map((q) => {
       const qt = q.questionType;
       if (qt !== 'single_choice' && qt !== 'multiple_choice') return { ...q, image: q.image || '' };
-      const rawOpts = (q.options || []).map((o) => (typeof o.optionText === 'string' ? o.optionText : String(o.optionText ?? '')));
-      let texts = normalizeOptionStrings(rawOpts);
-      const looksMerged = rawOpts.some((t) => /[A-Za-zА-Яа-яЁё0-9]\s*[).:]/.test(t) || /\n/.test(t) || /[–—•●]/.test(t));
-      if (texts.length <= 1 && looksMerged) {
-        const joined = rawOpts.join('\n');
-        const retry = normalizeOptionStrings([joined]);
-        if (retry.length > texts.length) texts = retry;
-      }
-      if (texts.length === 0) return q;
-      const prevCorrectIdx = (q.options || []).findIndex((o) => o.isCorrect);
-      const pickIdx = prevCorrectIdx >= 0 && prevCorrectIdx < texts.length ? prevCorrectIdx : 0;
-      const correctLabels = new Set(
-        (q.options || []).filter((o) => o.isCorrect).map((o) => String((o as any).label || '').toUpperCase())
-      );
-      return {
-        ...q,
-        options: texts.map((txt, i) => {
-          const m = txt.match(/^\s*([A-Fa-f])\s*[\)\.]\s*/);
-          const label = m ? m[1].toUpperCase() : '';
-          const isCorrect = qt === 'single_choice'
-            ? i === pickIdx
-            : (correctLabels.size > 0 ? (label ? correctLabels.has(label) : i === pickIdx) : i === 0);
-          return { optionText: txt, isCorrect };
-        }),
-      };
+      const raw = q.options || [];
+      const cleaned = raw
+        .map((o) => {
+          const txt = typeof o.optionText === 'string' ? o.optionText : String(o.optionText ?? '');
+          const t = txt.replace(/^\s*\(?[A-Fa-f\u0410-\u0415\u0430-\u0435]\s*[\)\.]\s*/, '').trim();
+          return { ...o, optionText: t, isCorrect: !!o.isCorrect };
+        })
+        .filter((o) => o.optionText.length > 0);
+      if (cleaned.length === 0) return q;
+      // agar hech qaysi variant to'g'ri belgilanmagan bo'lsa, frontendda taxmin qilmaymiz
+      return { ...q, options: cleaned };
     });
   }, []);
 
