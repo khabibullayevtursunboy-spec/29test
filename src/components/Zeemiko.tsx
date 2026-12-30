@@ -132,7 +132,7 @@ export function Zeemiko({
   );
 }
 function ZeemikoApp({ user, onBack }: { user: SessionUser; onBack: () => void }) {
-  const myId = 'userId' in user ? user.userId : (user as any).id;
+  const myId = ('userId' in user && user.userId) ? user.userId : ('studentId' in user ? user.studentId : 0);
   const [tab, setTab] = useState<Tab>('feed');
   const [posts, setPosts] = useState<ZeePost[]>([]);
   const [postsLoading, setPostsLoading] = useState(true);

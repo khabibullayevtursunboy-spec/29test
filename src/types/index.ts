@@ -20,6 +20,7 @@ export interface SubjectItem {
 
 export interface StudentUser {
   role: 'student';
+  userId?: number;
   studentId: number;
   firstName: string;
   lastName: string;

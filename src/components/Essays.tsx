@@ -162,7 +162,7 @@ function EssaysApp({ user, onBack }: { user: SessionUser; onBack: () => void }) 
     } catch { /* ignore */ }
   };
 
-  const myId = 'userId' in user ? user.userId : (user as any).id;
+  const myId = ('userId' in user && user.userId) ? user.userId : ('studentId' in user ? user.studentId : 0);
 
   return (
     <div className="relative min-h-[calc(100vh-65px)] py-8 sm:py-10 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-6">
