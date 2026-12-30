@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Download, GraduationCap, Newspaper } from 'lucide-react';
+import { Download, GraduationCap, MessageCircle, Newspaper } from 'lucide-react';
 import { apiRequest, setAuthToken } from './lib/api';
 import type { AdminUser, SchoolClass, SessionUser, StudentUser, SubjectItem, TeacherUser } from './types';
 import { AdminLoginModal, RoleChoiceModal, TeacherLoginModal } from './components/Modals';
@@ -9,6 +9,7 @@ import { TeacherPanel } from './components/TeacherPanel';
 import { AdminPanel } from './components/AdminPanel';
 import { LoadingScreen } from './components/LoadingScreen';
 import { PostsBoard } from './components/PostsBoard';
+import { Zeemiko } from './components/Zeemiko';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -28,6 +29,7 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [appInstalled, setAppInstalled] = useState(false);
   const [postsOpen, setPostsOpen] = useState(false);
+  const [zeemikoOpen, setZeemikoOpen] = useState(false);
   const [installMessage, setInstallMessage] = useState('');
 
   // Secret 4-click counter on the final letter "y" of "Made in Tursunboy"
@@ -52,6 +54,9 @@ export default function App() {
 
   useEffect(() => {
     loadBootstrap();
+    apiRequest<{ user: SessionUser }>('/api/auth/me')
+      .then((d) => { if (d?.user) setSessionUser(d.user); })
+      .catch(() => setAuthToken(null));
   }, [loadBootstrap]);
 
   useEffect(() => {
@@ -136,15 +141,13 @@ export default function App() {
       {/* Top Glass Header */}
       <header className="sticky top-0 z-40 h-16 bg-white/65 backdrop-blur-2xl border-b border-white/80 shadow-[0_6px_28px_-14px_rgba(15,23,42,0.14)] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
         <div className="flex items-center gap-3 shrink-0">
-          <motion.div
-            whileHover={{ rotate: -6, scale: 1.04 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 20 }}
-            className="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 via-indigo-950 to-sky-900 text-white flex items-center justify-center shadow-md"
-          >
-            <GraduationCap className="w-4 h-4 text-sky-300" />
-          </motion.div>
-          <span className="font-display font-bold text-base tracking-tight text-slate-900 whitespace-nowrap">
-            SCHOOL TEST SYSTEM
+          <img
+            src="https://pnimkefsxprzvgkjnzfm.supabase.co/storage/v1/object/public/rasmlar_uchun_test_platforma/zeemiko/zeemiko_logo.png"
+            alt="ZEEMIKO"
+            className="h-9 w-auto object-contain"
+          />
+          <span className="font-display font-bold text-base tracking-tight text-slate-900 whitespace-nowrap hidden sm:inline">
+            ZEEMIKO
           </span>
         </div>
 
@@ -159,6 +162,16 @@ export default function App() {
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
+          <motion.button
+            type="button"
+            onClick={() => setZeemikoOpen(true)}
+            whileHover={{ y: -2, scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-violet-500 via-indigo-500 to-rose-500 text-white text-xs font-bold shadow-[0_12px_24px_-12px_rgba(139,92,246,.6)] hover:brightness-110 flex items-center gap-2"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span>ZEEMIKO</span>
+          </motion.button>
           <motion.button
             type="button"
             onClick={() => setPostsOpen(true)}
@@ -207,6 +220,8 @@ export default function App() {
       <div className="flex-1">
         {bootLoading ? (
           <LoadingScreen label="Platformani yuklash" />
+        ) : zeemikoOpen ? (
+          <Zeemiko user={sessionUser} classes={classes} onBack={() => setZeemikoOpen(false)} onLogin={(u) => setSessionUser(u)} />
         ) : postsOpen ? (
           <PostsBoard onBack={() => setPostsOpen(false)} schoolName={schoolName} />
         ) : (
@@ -254,6 +269,7 @@ export default function App() {
                   onStudentLogin={(st: StudentUser) => setSessionUser(st)}
                   onStudentLogout={handleLogout}
                   onOpenPosts={() => setPostsOpen(true)}
+                  onOpenZeemiko={() => setZeemikoOpen(true)}
                 />
               </motion.div>
             )}

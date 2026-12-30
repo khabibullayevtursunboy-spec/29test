@@ -1,4 +1,5 @@
 let memoryToken: string | null = null;
+try { memoryToken = localStorage.getItem('zee_auth_token') || null; } catch { /* ignore */ }
 
 // Vercel'dagi VITE_API_BASE_URL dan olinadi (masalan: https://apitest-h266.onrender.com)
 const RAW_API_BASE: string = (((import.meta as any).env?.VITE_API_BASE_URL as string) || '').replace(/\/+$/, '');
@@ -17,6 +18,10 @@ export function resolveUrl(url: string): string {
 
 export function setAuthToken(token: string | null): void {
   memoryToken = token;
+  try {
+    if (token) localStorage.setItem('zee_auth_token', token);
+    else localStorage.removeItem('zee_auth_token');
+  } catch { /* ignore */ }
 }
 
 export function getAuthToken(): string | null {

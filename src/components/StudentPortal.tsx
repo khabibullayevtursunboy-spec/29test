@@ -16,6 +16,7 @@ import {
   KeyRound,
   ClipboardList,
   Newspaper,
+  MessageCircle,
   LogOut,
   Play,
   ShieldAlert,
@@ -85,6 +86,7 @@ export function StudentPortal({
   onStudentLogin,
   onStudentLogout,
   onOpenPosts,
+  onOpenZeemiko,
 }: {
   classes: SchoolClass[];
   schoolName: string;
@@ -92,6 +94,7 @@ export function StudentPortal({
   onStudentLogin: (s: StudentUser) => void;
   onStudentLogout: () => void;
   onOpenPosts: () => void;
+  onOpenZeemiko: () => void;
 }) {
   // Login state
   const [firstName, setFirstName] = useState('');
@@ -1338,6 +1341,13 @@ export function StudentPortal({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenZeemiko}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-500 via-indigo-500 to-rose-500 px-3.5 py-2 text-xs font-bold text-white shadow-sm"
+          >
+            <MessageCircle className="w-3.5 h-3.5" /> ZEEMIKO
+          </button>
           <button
             type="button"
             onClick={() => setChangePwdOpen(true)}
