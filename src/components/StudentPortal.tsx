@@ -33,6 +33,7 @@ import type {
 } from '../types';
 import { ConfirmModal } from './Modals';
 import { RewardGame } from './RewardGame';
+import { StudentAuth } from './StudentAuth';
 
 interface ActiveTestSession {
   attemptId: number;
@@ -604,138 +605,14 @@ export function StudentPortal({
             </div>
           </motion.div>
 
-          {/* Right Frosted Glass Login Card */}
+          {/* Right Frosted Glass Signup / Login Card */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.06 }}
-            className={`${CARD} lg:col-span-6 overflow-hidden rounded-[2.25rem] p-6 sm:p-10 lg:p-12 flex flex-col justify-center`}
+            className={`${CARD} lg:col-span-6 overflow-hidden rounded-[2.25rem] p-5 sm:p-8 lg:p-10 flex flex-col justify-center`}
           >
-            <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-sky-400/25 blur-3xl" />
-            <div aria-hidden className="pointer-events-none absolute -bottom-28 -left-20 h-64 w-64 rounded-full bg-violet-400/20 blur-3xl" />
-
-            <div className="relative mb-8">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200/80 bg-emerald-50/90 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[.14em] text-emerald-700 mb-5">
-                <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                </span>
-                Xavfsiz kirish
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-slate-950 via-[#1f3a8a] to-slate-950 bg-clip-text text-transparent">
-                O‘quvchi kabineti
-              </h2>
-              <p className="mt-2 text-sm text-slate-500 leading-relaxed">
-                Testni boshlash uchun ism, familiya va sinfingizni kiriting.
-              </p>
-            </div>
-
-            <form onSubmit={handleLoginSubmit} className="relative space-y-4">
-              {loginError && (
-                <motion.div
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex items-start gap-2.5 p-3.5 rounded-2xl bg-rose-50/95 border border-rose-200 text-sm text-rose-700 shadow-[0_10px_24px_-16px_rgba(244,63,94,.5)]"
-                >
-                  <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" />
-                  <span>
-                    {loginError}
-                    {loginLockUntil && loginLockRemaining > 0 ? ` Qolgan: ${formatTimer(loginLockRemaining)}` : loginLockUntil && loginLockRemaining <= 0 ? ' Qayta ochildi.' : ''}
-                  </span>
-                </motion.div>
-              )}
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Ismi</label>
-                  <div className="relative">
-                    <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      required
-                      value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
-                      placeholder="Masalan: Jasur"
-                      className={FIELD}
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">Familiyasi</label>
-                  <div className="relative">
-                    <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="text"
-                      required
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                      placeholder="Masalan: Alimov"
-                      className={FIELD}
-                    />
-                  </div>
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">Sinfi</label>
-                <div className="relative">
-                  <GraduationCap className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <select
-                    required
-                    value={classId}
-                    onChange={(e) => setClassId(e.target.value)}
-                    className={`${FIELD} cursor-pointer`}
-                  >
-                    <option value="">Sinfingizni tanlang</option>
-                    {classes.map((cls) => (
-                      <option key={cls.id} value={cls.id}>
-                        {cls.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <label className="text-xs font-semibold text-slate-700">Individual o‘quvchi kodi</label>
-                  <span className="text-[11px] text-slate-400 text-right">Ixtiyoriy (avval berilgan bo‘lsa)</span>
-                </div>
-                <div className="relative">
-                  <KeyRound className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                  <input
-                    type="text"
-                    value={studentCode}
-                    onChange={(e) => setStudentCode(e.target.value.toUpperCase())}
-                    placeholder="Masalan: STS-A7K9P2"
-                    className={`${FIELD} font-mono uppercase tracking-wider`}
-                  />
-                </div>
-              </div>
-
-              <div className="pt-3">
-                <motion.button
-                  whileHover={{ y: -2 }}
-                  whileTap={{ scale: 0.985 }}
-                  type="submit"
-                  disabled={loginLoading}
-                  className={`${BTN_PRIMARY} w-full py-4 px-5 rounded-2xl text-sm font-bold flex items-center justify-center gap-2 disabled:opacity-60`}
-                >
-                  <Shine />
-                  {loginLoading ? (
-                    <span className="relative flex items-center gap-2">
-                      <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
-                      Tekshirilmoqda...
-                    </span>
-                  ) : (
-                    <>
-                      <span className="relative">Kirish va testlarni ko‘rish</span>
-                      <ArrowRight className="relative w-4 h-4" />
-                    </>
-                  )}
-                </motion.button>
-              </div>
-            </form>
+            <StudentAuth classes={classes} onSuccess={onStudentLogin} embedded />
           </motion.div>
         </div>
 
