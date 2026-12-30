@@ -17,6 +17,7 @@ import {
   ClipboardList,
   Newspaper,
   MessageCircle,
+  BookOpen,
   LogOut,
   Play,
   ShieldAlert,
@@ -87,6 +88,7 @@ export function StudentPortal({
   onStudentLogout,
   onOpenPosts,
   onOpenZeemiko,
+  onOpenEssays,
 }: {
   classes: SchoolClass[];
   schoolName: string;
@@ -95,6 +97,7 @@ export function StudentPortal({
   onStudentLogout: () => void;
   onOpenPosts: () => void;
   onOpenZeemiko: () => void;
+  onOpenEssays: () => void;
 }) {
   // Login state
   const [firstName, setFirstName] = useState('');
@@ -1347,6 +1350,13 @@ export function StudentPortal({
             className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-500 via-indigo-500 to-rose-500 px-3.5 py-2 text-xs font-bold text-white shadow-sm"
           >
             <MessageCircle className="w-3.5 h-3.5" /> ZEEMIKO
+          </button>
+          <button
+            type="button"
+            onClick={onOpenEssays}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 px-3.5 py-2 text-xs font-extrabold text-slate-900 shadow-sm"
+          >
+            <BookOpen className="w-3.5 h-3.5" /> Esse almashish
           </button>
           <button
             type="button"

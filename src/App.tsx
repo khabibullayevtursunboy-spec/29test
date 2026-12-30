@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Download, GraduationCap, MessageCircle, Newspaper } from 'lucide-react';
+import { Download, GraduationCap, MessageCircle, Newspaper, BookOpen } from 'lucide-react';
 import { apiRequest, setAuthToken } from './lib/api';
 import type { AdminUser, SchoolClass, SessionUser, StudentUser, SubjectItem, TeacherUser } from './types';
 import { AdminLoginModal, RoleChoiceModal, TeacherLoginModal } from './components/Modals';
@@ -10,6 +10,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { LoadingScreen } from './components/LoadingScreen';
 import { PostsBoard } from './components/PostsBoard';
 import { Zeemiko } from './components/Zeemiko';
+import { Essays } from './components/Essays';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -30,6 +31,7 @@ export default function App() {
   const [appInstalled, setAppInstalled] = useState(false);
   const [postsOpen, setPostsOpen] = useState(false);
   const [zeemikoOpen, setZeemikoOpen] = useState(false);
+  const [essaysOpen, setEssaysOpen] = useState(false);
   const [installMessage, setInstallMessage] = useState('');
 
   // Secret 4-click counter on the final letter "y" of "Made in Tursunboy"
@@ -174,6 +176,17 @@ export default function App() {
           </motion.button>
           <motion.button
             type="button"
+            onClick={() => setEssaysOpen(true)}
+            whileHover={{ y: -2, scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-400 text-slate-900 text-xs font-extrabold shadow-[0_12px_24px_-12px_rgba(251,146,60,.6)] hover:brightness-105 flex items-center gap-2"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Esse almashish</span>
+            <span className="sm:hidden">Esse</span>
+          </motion.button>
+          <motion.button
+            type="button"
             onClick={() => setPostsOpen(true)}
             whileHover={{ y: -2, scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
@@ -222,6 +235,8 @@ export default function App() {
           <LoadingScreen label="Platformani yuklash" />
         ) : zeemikoOpen ? (
           <Zeemiko user={sessionUser} classes={classes} onBack={() => setZeemikoOpen(false)} onLogin={(u) => setSessionUser(u)} />
+        ) : essaysOpen ? (
+          <Essays user={sessionUser} classes={classes} onBack={() => setEssaysOpen(false)} onLogin={(u) => setSessionUser(u)} />
         ) : postsOpen ? (
           <PostsBoard onBack={() => setPostsOpen(false)} schoolName={schoolName} />
         ) : (
@@ -270,6 +285,7 @@ export default function App() {
                   onStudentLogout={handleLogout}
                   onOpenPosts={() => setPostsOpen(true)}
                   onOpenZeemiko={() => setZeemikoOpen(true)}
+                  onOpenEssays={() => setEssaysOpen(true)}
                 />
               </motion.div>
             )}
