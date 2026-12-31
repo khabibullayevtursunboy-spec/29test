@@ -30,6 +30,7 @@ import { ClassBarChart } from './Charts';
 import { ConfirmModal } from './Modals';
 import { LoadingScreen } from './LoadingScreen';
 import { AdminPosts } from './AdminPosts';
+import { PeopleManager } from './PeopleManager';
 
 type AdminTab =
   | 'dashboard'
@@ -40,7 +41,8 @@ type AdminTab =
   | 'subjects'
   | 'students'
   | 'activity'
-  | 'posts';
+  | 'posts'
+  | 'people';
 
 interface AdminTeacherRow {
   id: number;
@@ -401,6 +403,7 @@ export function AdminPanel({
     { id: 'classes', label: 'Sinflar', icon: Layers },
     { id: 'subjects', label: 'Fanlar', icon: BookOpen },
     { id: 'students', label: 'O‘quvchilar', icon: Users },
+    { id: 'people', label: 'Profillarni boshqarish', icon: Users },
     { id: 'posts', label: 'Xabibullayev postlari', icon: Newspaper },
     { id: 'activity', label: 'Tizim va sozlamalar', icon: Activity },
   ];
@@ -510,6 +513,9 @@ export function AdminPanel({
           {/* ===================================== */}
           {/* ADMIN DASHBOARD */}
           {/* ===================================== */}
+          {activeTab === 'people' && (
+            <PeopleManager scope="admin" />
+          )}
           {activeTab === 'posts' && (
             <AdminPosts />
           )}

@@ -21,6 +21,7 @@ import {
   ShieldAlert,
   Trash2,
   User,
+  Users,
   X,
 } from 'lucide-react';
 import { apiRequest, resolveUrl } from '../lib/api';
@@ -39,8 +40,9 @@ import type {
 import { ClassBarChart, GradeDistributionChart } from './Charts';
 import { ConfirmModal } from './Modals';
 import { ResultsAnalytics } from './ResultsAnalytics';
+import { PeopleManager } from './PeopleManager';
 
-type TeacherTab = 'dashboard' | 'create' | 'tests' | 'results' | 'statistics' | 'violations' | 'profile';
+type TeacherTab = 'dashboard' | 'create' | 'tests' | 'results' | 'statistics' | 'violations' | 'people' | 'profile';
 
   const emptyQuestion = (): TeacherQuestionDraft => ({
     questionType: 'single_choice',
@@ -752,6 +754,7 @@ export function TeacherPanel({
       icon: ShieldAlert,
       badge: dashData?.stats.unreadViolations || 0,
     },
+    { id: 'people', label: 'Profillarni boshqarish', icon: Users },
     { id: 'profile', label: 'Profil sozlamalari', icon: User },
   ];
 
@@ -2212,6 +2215,10 @@ export function TeacherPanel({
           {/* ===================================== */}
           {/* TAB 7: PROFILE SETTINGS */}
           {/* ===================================== */}
+          {activeTab === 'people' && (
+            <PeopleManager scope="teacher" />
+          )}
+
           {activeTab === 'profile' && (
             <motion.div
               key="profile"

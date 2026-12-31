@@ -38,6 +38,7 @@ import type {
 import { ConfirmModal } from './Modals';
 import { RewardGame } from './RewardGame';
 import { StudentAuth } from './StudentAuth';
+import { HomeLanding } from './HomeLanding';
 
 interface ActiveTestSession {
   attemptId: number;
@@ -100,15 +101,9 @@ export function StudentPortal({
   onOpenEssays: () => void;
 }) {
   // Login state
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
-  const [classId, setClassId] = useState<string>('');
-  const [studentCode, setStudentCode] = useState('');
-  const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState('');
   const [loginLockUntil, setLoginLockUntil] = useState<number | null>(null);
   const [loginLockNow, setLoginLockNow] = useState(() => Date.now());
-  const [imgFailed, setImgFailed] = useState(false);
 
   // Tests list state
   const [tests, setTests] = useState<StudentTestCard[]>([]);
@@ -468,228 +463,18 @@ export function StudentPortal({
   const loginLockRemaining = loginLockUntil ? Math.max(0, Math.ceil((loginLockUntil - loginLockNow) / 1000)) : 0;
 
   // =============================================
-  // VIEW 1: STUDENT LOGIN SPLIT VIEW
+  // VIEW 1: HOME LANDING
   // =============================================
   if (!student) {
     return (
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-14 space-y-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
-          {/* Left Showcase Column */}
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 group relative isolate rounded-[2.25rem] overflow-hidden bg-[#0b1536] border border-white/20 shadow-[0_45px_110px_-40px_rgba(20,35,100,.7)] min-h-[420px] lg:min-h-[640px] flex flex-col justify-between p-7 sm:p-9 lg:p-11 text-white"
-          >
-            {!imgFailed ? (
-              <img
-                src="/src/assets/images/academic_geometry_panel_1795581234246.jpg"
-                alt="Akademik test muhiti"
-                referrerPolicy="no-referrer"
-                onError={() => setImgFailed(true)}
-                className="absolute inset-0 w-full h-full object-cover opacity-70 scale-[1.04] transition-transform duration-[1400ms] group-hover:scale-110"
-              />
-            ) : (
-              <div className="absolute inset-0 bg-gradient-to-br from-slate-900 via-[#14226b] to-indigo-950" />
-            )}
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_12%,rgba(80,150,255,.38),transparent_34%),radial-gradient(circle_at_10%_85%,rgba(139,92,246,.28),transparent_38%),linear-gradient(180deg,rgba(8,18,45,.2)_0%,rgba(8,18,45,.55)_45%,rgba(6,12,36,.97)_100%)]" />
-
-            {/* Nozik to'r */}
-            <div
-              aria-hidden
-              className="absolute inset-0 opacity-60 [background-image:linear-gradient(to_right,rgba(255,255,255,.06)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,.06)_1px,transparent_1px)] [background-size:42px_42px] [mask-image:radial-gradient(ellipse_at_70%_20%,black_10%,transparent_65%)]"
-            />
-
-            {/* Aylanuvchi orbitlar */}
-            <motion.div
-              aria-hidden
-              animate={{ rotate: 360 }}
-              transition={{ duration: 60, repeat: Infinity, ease: 'linear' }}
-              className="absolute -right-28 top-16 w-80 h-80 rounded-full border border-dashed border-white/20"
-            >
-              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-sky-300 shadow-[0_0_20px_6px_rgba(125,211,252,.7)]" />
-            </motion.div>
-            <motion.div
-              aria-hidden
-              animate={{ rotate: -360 }}
-              transition={{ duration: 40, repeat: Infinity, ease: 'linear' }}
-              className="absolute -right-14 top-32 w-52 h-52 rounded-full border border-white/15 shadow-[0_0_90px_rgba(90,150,255,.22)]"
-            >
-              <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-violet-300 shadow-[0_0_14px_4px_rgba(196,181,253,.7)]" />
-            </motion.div>
-
-            <div className="relative z-10 flex items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-2 text-xs font-semibold tracking-wide text-sky-200 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xl border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,.2)]">
-                <GraduationCap className="w-3.5 h-3.5" />
-                {schoolName}
-              </span>
-              <span className="text-xs text-slate-100 tabular-nums px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-xl border border-white/20">
-                5–11-sinflar
-              </span>
-            </div>
-
-            {/* Dekorativ jonli test ko'rinishi */}
-            <motion.div
-              aria-hidden
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.35, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-10 hidden sm:block self-end w-60 -mt-4"
-            >
-              <motion.div
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                className="rounded-2xl border border-white/25 bg-white/10 p-4 backdrop-blur-2xl shadow-[0_24px_60px_-20px_rgba(0,0,0,.55),inset_0_1px_0_rgba(255,255,255,.25)]"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/15 px-2 py-1 text-[11px] font-semibold text-sky-100 tabular-nums">
-                    <Clock className="w-3 h-3" /> 24:59
-                  </span>
-                  <span className="flex gap-1">
-                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-white/30" />
-                  </span>
-                </div>
-                <div className="mt-3 space-y-2">
-                  <div className="h-2 w-5/6 rounded-full bg-white/30" />
-                  <div className="h-2 w-2/3 rounded-full bg-white/20" />
-                </div>
-                <div className="mt-3 space-y-1.5">
-                  {[true, false, false].map((on, i) => (
-                    <div
-                      key={i}
-                      className={`flex items-center gap-2 rounded-xl border px-2.5 py-1.5 ${
-                        on ? 'border-sky-300/60 bg-sky-400/25' : 'border-white/15 bg-white/5'
-                      }`}
-                    >
-                      <span className={`h-3.5 w-3.5 rounded-md ${on ? 'bg-sky-300' : 'bg-white/25'}`} />
-                      <span className={`h-1.5 rounded-full ${on ? 'w-24 bg-white/70' : 'w-16 bg-white/25'}`} />
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            </motion.div>
-
-            <div className="relative z-10 space-y-6">
-              <div className="max-w-md space-y-3.5">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-sky-300">
-                  <Sparkles className="w-3.5 h-3.5" /> Onlayn test platformasi
-                </span>
-                <h1
-                  className="text-3xl sm:text-[2.1rem] font-extrabold tracking-tight text-white leading-[1.15]"
-                  style={{ textWrap: 'balance' }}
-                >
-                  Bilimingizni aniq va xolis onlayn test tizimida sinab ko‘ring
-                </h1>
-                <p className="text-sm text-slate-200/90 leading-relaxed">
-                  O‘z sinfingizga biriktirilgan faol fan testlariga kiring. Barcha javoblar real vaqtda saqlanadi.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-white/10 backdrop-blur-2xl border border-white/20 shadow-[inset_0_1px_0_rgba(255,255,255,.2)]">
-                <div>
-                  <p className="text-[11px] uppercase tracking-wider text-sky-200">Saqlash</p>
-                  <p className="text-sm font-semibold text-white mt-1">Avtomatik</p>
-                </div>
-                <div className="border-l border-white/15 pl-3">
-                  <p className="text-[11px] uppercase tracking-wider text-sky-200">Nazorat</p>
-                  <p className="text-sm font-semibold text-white mt-1">Qat’iy rejim</p>
-                </div>
-                <div className="border-l border-white/15 pl-3">
-                  <p className="text-[11px] uppercase tracking-wider text-sky-200">Baholash</p>
-                  <p className="text-sm font-semibold text-white mt-1">Xolis tizim</p>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* Right Frosted Glass Signup / Login Card */}
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1], delay: 0.06 }}
-            className={`${CARD} lg:col-span-6 overflow-hidden rounded-[2.25rem] p-5 sm:p-8 lg:p-10 flex flex-col justify-center`}
-          >
-            <StudentAuth classes={classes} onSuccess={onStudentLogin} embedded />
-          </motion.div>
-        </div>
-
-        {/* Easy no-login entry to Khabibullayev posts */}
-        <motion.div
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.18 }}
-          className="relative isolate overflow-hidden rounded-[1.75rem] border border-white/85 bg-gradient-to-r from-[#0f1d4a] via-[#2346a5] to-[#6a5cff] p-5 sm:p-6 text-white shadow-[0_30px_70px_-35px_rgba(30,60,180,.7)] flex flex-wrap items-center justify-between gap-4"
-        >
-          <div aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
-          <div className="relative flex items-center gap-4 min-w-0">
-            <span className="w-12 h-12 shrink-0 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center backdrop-blur-xl">
-              <Newspaper className="w-6 h-6 text-amber-300" />
-            </span>
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-blue-200">Kirish talab etilmaydi</p>
-              <h3 className="text-lg sm:text-xl font-extrabold tracking-tight">Xabibullayev postlari</h3>
-              <p className="text-xs text-blue-100/85 mt-0.5">Yangiliklar, materiallar, video va fayllar ? barcha o?quvchilar uchun ochiq</p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onOpenPosts}
-            className="relative shrink-0 px-5 py-3 rounded-xl bg-amber-300 hover:bg-amber-200 text-slate-900 text-sm font-extrabold shadow-lg flex items-center gap-2 transition-all"
-          >
-            <span>Postlarni ko?rish</span>
-            <ArrowRight className="w-4 h-4" />
-          </button>
-        </motion.div>
-
-        {/* Clean 3-column academic glass feature strip */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {[
-            {
-              icon: Clock,
-              title: 'Aniq vaqt boshqaruvi',
-              desc: 'Har bir test server vaqti bilan nazorat qilinadi va vaqt tugaganda avtomatik yuboriladi.',
-              tone: 'from-sky-500 to-blue-600',
-            },
-            {
-              icon: BookOpen,
-              title: '4 xil savol formati',
-              desc: 'Bitta javobli, ko‘p javobli, Ha/Yo‘q hamda matnli savollar bilan qulay ishlash.',
-              tone: 'from-indigo-500 to-violet-600',
-            },
-            {
-              icon: UserCheck,
-              title: 'Shaxsiy identifikatsiya',
-              desc: 'Har bir o‘quvchi uchun individual kod orqali xavfsiz kirish va urinishlar nazorati.',
-              tone: 'from-violet-500 to-fuchsia-600',
-            },
-          ].map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <motion.div
-                key={item.title}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15 + idx * 0.08, duration: 0.4 }}
-                whileHover={{ y: -4 }}
-                className={`${CARD_SOFT} group overflow-hidden p-5 flex items-start gap-4 transition-shadow duration-300 hover:shadow-[0_30px_60px_-26px_rgba(35,70,150,.45)]`}
-              >
-                <div aria-hidden className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rounded-full bg-gradient-to-br from-sky-300/30 to-violet-300/30 blur-2xl transition-opacity group-hover:opacity-100 opacity-60" />
-                <div
-                  className={`relative w-11 h-11 rounded-2xl bg-gradient-to-br ${item.tone} text-white flex items-center justify-center shrink-0 shadow-[0_12px_24px_-10px_rgba(60,80,220,.65),inset_0_1px_0_rgba(255,255,255,.35)] transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3`}
-                >
-                  <Icon className="w-5 h-5" />
-                </div>
-                <div className="relative">
-                  <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
-                  <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">{item.desc}</p>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-      </div>
+      <HomeLanding
+        classes={classes}
+        schoolName={schoolName}
+        onLogin={onStudentLogin}
+        onOpenPosts={onOpenPosts}
+        onOpenZeemiko={onOpenZeemiko}
+        onOpenEssays={onOpenEssays}
+      />
     );
   }
 
