@@ -186,9 +186,16 @@ export function AdminPanel({
     }
   }, []);
 
+  const [testsError, setTestsError] = useState<string | null>(null);
   const loadTests = useCallback(async () => {
-    const res = await apiRequest<{ tests: TestRecord[] }>('/api/admin/tests');
-    setTests(res.tests);
+    try {
+      const res = await apiRequest<{ tests: TestRecord[] }>('/api/admin/tests');
+      setTests(res.tests || []);
+      setTestsError(null);
+    } catch (e: any) {
+      setTestsError(e?.message || 'Testlarni yuklashda xatolik yuz berdi.');
+      setTests([]);
+    }
   }, []);
 
   const loadResults = useCallback(async () => {
@@ -740,7 +747,9 @@ export function AdminPanel({
               </div>
 
               <div className="glass-surface-strong rounded-[1.65rem] overflow-hidden border border-white/90 shadow-[0_22px_55px_-35px_rgba(25,45,100,.3)]">
-                {tests.length === 0 ? (
+                {testsError ? (
+                  <div className="p-6 text-center text-sm text-rose-700">{testsError}</div>
+                ) : tests.length === 0 ? (
                   <div className="p-12 text-center text-sm text-slate-500">Tizimda hali testlar mavjud emas.</div>
                 ) : (
                   <div className="overflow-x-auto">

@@ -110,6 +110,7 @@ export function TeacherPanel({
   const [testStartsAt, setTestStartsAt] = useState('');
   const [testEndsAt, setTestEndsAt] = useState('');
   const [testStatus, setTestStatus] = useState<'draft' | 'scheduled' | 'active'>('draft');
+  const [forAllClasses, setForAllClasses] = useState(false);
   const [questions, setQuestions] = useState<TeacherQuestionDraft[]>([emptyQuestion()]);
   const [saveLoading, setSaveLoading] = useState(false);
   const [saveMessage, setSaveMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
@@ -449,6 +450,7 @@ export function TeacherPanel({
     setTestStartsAt('');
     setTestEndsAt('');
     setTestStatus('draft');
+    setForAllClasses(false);
     setQuestions([emptyQuestion()]);
     setSaveMessage(null);
   };
@@ -471,6 +473,7 @@ export function TeacherPanel({
       setTestStatus(
         data.test.status === 'active' || data.test.status === 'scheduled' ? data.test.status : 'draft'
       );
+      setForAllClasses(!!(data.test as any).for_all_classes || !data.test.class_id);
             setQuestions(
               data.questions.length > 0
                 ? data.questions.map((q) => ({
@@ -629,7 +632,8 @@ export function TeacherPanel({
       const payload = {
         title: testTitle.trim(),
         subjectId: Number(testSubjectId),
-        classId: Number(testClassId),
+        classId: forAllClasses ? 'all' : Number(testClassId),
+        forAllClasses,
         description: testDesc.trim(),
         durationMinutes: Number(testDuration),
         maxAttempts: Number(testMaxAttempts),
@@ -1252,20 +1256,36 @@ export function TeacherPanel({
                     </select>
                   </div>
 
-                  <div>
+                  <div className="space-y-2">
                     <label className="block text-xs font-medium text-slate-700 mb-1.5">Sinf</label>
+                    <button
+                      type="button"
+                      onClick={() => setForAllClasses((v) => !v)}
+                      className={`w-full px-3.5 py-2.5 text-sm font-bold rounded-xl border flex items-center justify-center gap-2 transition-all ${
+                        forAllClasses
+                          ? 'bg-gradient-to-r from-[#0f1d4a] via-[#2346a5] to-[#6a5cff] text-white border-transparent shadow-[0_10px_22px_-12px_rgba(40,83,190,.7)]'
+                          : 'bg-sky-50 border-sky-200 text-sky-800 hover:bg-sky-100'
+                      }`}
+                    >
+                      <Users className="w-4 h-4" />
+                      <span>{forAllClasses ? '? Barcha sinflar uchun (faol)' : 'Barcha sinflar uchun'}</span>
+                    </button>
                     <select
                       value={testClassId}
-                      onChange={(e) => setTestClassId(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white"
+                      onChange={(e) => { setTestClassId(e.target.value); setForAllClasses(false); }}
+                      disabled={forAllClasses}
+                      className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500 focus:bg-white disabled:opacity-50"
                     >
-                      <option value="">Sinfni tanlang</option>
+                      <option value="">{forAllClasses ? 'Barcha sinflar' : 'Sinfni tanlang'}</option>
                       {classes.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
                         </option>
                       ))}
                     </select>
+                    <p className="text-[11px] text-slate-500">
+                      {forAllClasses ? 'Bu test barcha sinflarning o?quvchilariga ko?rinadi.' : 'Bitta sinfni tanlang yoki yuqoridagi tugma bilan barcha sinflarga oching.'}
+                    </p>
                   </div>
 
                   <div>
